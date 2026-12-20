@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Help & FAQ — Indigo Launcher</title>
+  <meta name="description" content="How to use Indigo Launcher and answers to common questions (permissions, Google sign-in, updating the APK).">
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="alternate" hreflang="ja" href="../faq.html">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">Indigo Launcher</a>
+      <nav>
+        <a href="index.html">Home</a>
+        <a href="faq.html" aria-current="page">Help & FAQ</a>
+        <a href="privacy.html">Privacy policy</a>
+        <a href="contact.html">Contact</a>
+        <a href="../faq.html" hreflang="ja">日本語</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>Help &amp; FAQ</h1>
+
+    <h2>Getting started</h2>
+    <details open>
+      <summary>How do I make it my home screen?</summary>
+      <p>After installing, press the home button, choose “Indigo Launcher” and tap “Always”. To change it later, open your device settings → Apps → Default apps → Home app.</p>
+    </details>
+    <details>
+      <summary>How do I switch from Nova Launcher?</summary>
+      <p>In Nova Launcher settings, open “Backup &amp; restore” → “Backup” to save a <code>.novabackup</code> file. Then in Indigo Launcher settings, open “Snapshots” → “Import from Nova Launcher” and pick that file. The apps, shortcuts and folders on your home screen go into a new workspace. A snapshot of the current state is taken first, so you can go back. The dock and widgets are not imported yet.</p>
+    </details>
+    <details>
+      <summary>How do I go back to an earlier setup?</summary>
+      <p>Restore a snapshot from “Snapshots” in settings. Taking one before installing a theme or making big changes is a good habit.</p>
+    </details>
+
+    <h2>Permissions</h2>
+    <p>A permission is requested only when you use the feature that needs it. Everything else keeps working if you decline.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Permission</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Approximate location</td><td>Weather for “Current location”. Not needed if you choose a place by name.</td></tr>
+          <tr><td>Calendar</td><td>Showing your device's events (such as Google Calendar) in the calendar widget.</td></tr>
+          <tr><td>Usage access</td><td>Screen time and frequent apps.</td></tr>
+          <tr><td>Notification access</td><td>Notifications on the lock screen and notification dots on icons. Notification contents are not stored.</td></tr>
+          <tr><td>Accessibility</td><td>Locking the screen with a gesture and opening notifications or quick settings. It never reads the screen or what you type.</td></tr>
+          <tr><td>All files access (APK edition)</td><td>Listing device files in the files screen. The Google Play edition uses only folders you pick.</td></tr>
+          <tr><td>Set wallpaper</td><td>Setting a wallpaper you made, or a theme image, as the device wallpaper.</td></tr>
+          <tr><td>Request app deletion</td><td>“Uninstall” in an app's long-press menu (the device asks you to confirm).</td></tr>
+          <tr><td>Health data (APK edition)</td><td>Steps, heart rate, sleep and more in the health widgets (Health Connect).</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="google">Google sign-in</h2>
+    <details>
+      <summary>What uses a Google account?</summary>
+      <p>The to-do widget, to read your Google Tasks. In the APK edition, the mail (Gmail) and notes (Google Docs) widgets use it too. Connect from “Widget settings” in the widget's long-press menu.</p>
+    </details>
+    <details>
+      <summary>How do I disconnect?</summary>
+      <p>Disconnect at any time from the launcher settings. This also revokes the access you gave Indigo Launcher on Google's side. The calendar widget reads the calendar on your device, so it needs no Google account connection.</p>
+    </details>
+
+    <h2 id="sideload">APK edition</h2>
+    <details id="sideload-update">
+      <summary>How do I update the APK edition?</summary>
+      <p>The APK edition does not update itself. Get the new APK, open it and install it over the current one. An APK with the same signature keeps your settings and layout. To be safe, take a snapshot and export it before updating.</p>
+    </details>
+    <details>
+      <summary>“Blocked by Play Protect” appears</summary>
+      <p>Play Protect may show a check for apps installed from outside Google Play. Make sure the download source is the right one, then continue with “More details” → “Install anyway”. If your device asks you to allow “unknown apps”, allow it for the app you opened the APK from (your browser or file manager).</p>
+    </details>
+    <details>
+      <summary>Can I install both the Google Play and APK editions?</summary>
+      <p>Yes, they have different app IDs, but their settings and layouts are separate. To move a setup, export a snapshot from one and import it in the other.</p>
+    </details>
+
+    <h2>Still stuck?</h2>
+    <p>Let us know through the <a href="contact.html">contact page</a>.</p>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Indigo Launcher is a home screen app for Android.</span>
+      <a href="privacy.html">Privacy policy</a>
+      <a href="contact.html">Contact</a>
+      <span>&copy; Indigo Box</span>
+    </div>
+  </footer>
+</body>
+</html>

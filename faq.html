@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使い方・FAQ — Indigo Launcher</title>
+  <meta name="description" content="Indigo Launcher の使い方と、よくある質問 (権限・Google 連携・APK 版の更新)。">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="alternate" hreflang="en" href="en/faq.html">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">Indigo Launcher</a>
+      <nav>
+        <a href="index.html">トップ</a>
+        <a href="faq.html" aria-current="page">使い方・FAQ</a>
+        <a href="privacy.html">プライバシー ポリシー</a>
+        <a href="contact.html">お問い合わせ</a>
+        <a href="en/faq.html" hreflang="en">English</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <h1>使い方・FAQ</h1>
+
+    <h2>はじめに</h2>
+    <details open>
+      <summary>ホームアプリにするには</summary>
+      <p>入れたあとにホームボタンを押し、「Indigo Launcher」を選んで「常時」にします。あとから変えるときは、端末の設定の「アプリ」→「デフォルトのアプリ」→「ホームアプリ」で選びます。</p>
+    </details>
+    <details>
+      <summary>Nova Launcher から乗り換えるには</summary>
+      <p>Nova Launcher の設定の「Backup &amp; restore」→「Backup」で <code>.novabackup</code> ファイルを書き出します。Indigo Launcher の設定の「スナップショット」→「Nova Launcher から取り込む」でそのファイルを選ぶと、ホームのアプリ・ショートカット・フォルダを新しいワークスペースに取り込みます。取り込む前に今の状態のスナップショットを撮るので、元に戻せます。ドックとウィジェットはまだ取り込めません。</p>
+    </details>
+    <details>
+      <summary>元の状態に戻したい</summary>
+      <p>設定の「スナップショット」で撮っておいた状態に戻せます。テーマを入れたり大きく変えたりする前に撮っておくと安心です。</p>
+    </details>
+
+    <h2>権限</h2>
+    <p>権限は、その権限を使う機能を使うときにだけ求めます。許可しなくても、ほかの機能はそのまま使えます。</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>権限</th><th>使う機能</th></tr></thead>
+        <tbody>
+          <tr><td>おおよその位置情報</td><td>天気予報のウィジェットで「現在地」を選んだとき。地名で場所を選べば要りません。</td></tr>
+          <tr><td>カレンダー</td><td>カレンダーのウィジェットに端末の予定 (Google カレンダーなど) を出すとき。</td></tr>
+          <tr><td>使用状況へのアクセス</td><td>スクリーンタイムとよく使うアプリを出すとき。</td></tr>
+          <tr><td>通知へのアクセス</td><td>ロック画面に通知を出すときと、アイコンに通知の印を出すとき。通知の内容は保存しません。</td></tr>
+          <tr><td>ユーザー補助</td><td>ジェスチャーで画面をロックしたり、通知・クイック設定を開いたりするとき。画面の内容や入力した文字は読みません。</td></tr>
+          <tr><td>すべてのファイルへのアクセス (APK 版)</td><td>ファイルの画面で端末のファイルを一覧するとき。Google Play 版は、選んだフォルダだけを使います。</td></tr>
+          <tr><td>壁紙の設定</td><td>作った壁紙やテーマの画像を端末の壁紙にするとき。</td></tr>
+          <tr><td>アプリの削除の要求</td><td>アプリの長押しメニューから「アンインストール」を選んだとき (削除するかは端末が確かめます)。</td></tr>
+          <tr><td>健康のデータ (APK 版)</td><td>健康のウィジェットに歩数・心拍数・睡眠などを出すとき (Health Connect)。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="google">Google との連携</h2>
+    <details>
+      <summary>Google アカウントに接続する機能は</summary>
+      <p>ToDo のウィジェットで Google ToDo リストのタスクを読むときに使います。APK 版では、メール (Gmail) とノート (Google ドキュメント) のウィジェットでも使います。ウィジェットの長押しメニューの「ウィジェットの設定」から接続します。</p>
+    </details>
+    <details>
+      <summary>接続をやめるには</summary>
+      <p>ランチャーの設定から、いつでも接続を切れます。切ると、Indigo Launcher に与えた許可を Google 側でも取り消します。カレンダーのウィジェットは端末のカレンダーを読むので、Google アカウントへの接続は要りません。</p>
+    </details>
+
+    <h2 id="sideload">APK 版</h2>
+    <details id="sideload-update">
+      <summary>APK 版を新しくするには</summary>
+      <p>APK 版は自動では更新されません。新しい版の APK を入手して開き、上書きでインストールしてください。同じ署名の APK なら、設定と配置はそのまま残ります。念のため、更新の前にスナップショットを撮って書き出しておくと安心です。</p>
+    </details>
+    <details>
+      <summary>「Play プロテクトによってブロックされました」と出る</summary>
+      <p>Google Play 以外から入れるアプリでは、Play プロテクトが確認の画面を出すことがあります。入手先が正しいことを確かめてから、画面の「詳細」→「インストールする」(または「このままインストール」) で続けてください。端末の設定で「提供元不明のアプリ」を許可するよう求められたら、APK を開いたアプリ (ブラウザやファイル アプリ) に許可します。</p>
+    </details>
+    <details>
+      <summary>Google Play 版と APK 版を両方入れられますか</summary>
+      <p>アプリ ID が違うので両方入れられますが、設定と配置は別々です。移すときは、スナップショットを書き出してもう一方で読み込みます。</p>
+    </details>
+
+    <h2>困ったときは</h2>
+    <p>解決しないときは<a href="contact.html">お問い合わせ</a>からお知らせください。</p>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">
+      <span>Indigo Launcher は Android のホームアプリです。</span>
+      <a href="privacy.html">プライバシー ポリシー</a>
+      <a href="contact.html">お問い合わせ</a>
+      <span>&copy; Indigo Box</span>
+    </div>
+  </footer>
+</body>
+</html>
