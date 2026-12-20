@@ -38,7 +38,9 @@ class Links(HTMLParser):
                 self.links.append(attrs[key])
 
 
-def check() -> list[str]:
+def check(release: bool = False) -> list[str]:
+    """[release] のときは、決まっていない仮置き (ALLOWED_PLACEHOLDERS) も残っていれば問題にする (公開する前の検査)"""
+    allowed = set() if release else ALLOWED_PLACEHOLDERS
     problems = []
     for lang_dir, lang in (("", "ja"), ("en/", "en")):
         for page in PAGES:
@@ -64,13 +66,13 @@ def check() -> list[str]:
                     problems.append(f"{lang_dir}{page}: broken link {link}")
             for match in PLACEHOLDER.finditer(text):
                 name = match.group(1)
-                if name not in ALLOWED_PLACEHOLDERS:
+                if name not in allowed:
                     problems.append(f"{lang_dir}{page}: leftover placeholder {match.group(0)}")
     return problems
 
 
 if __name__ == "__main__":
-    found = check()
+    found = check(release="--release" in sys.argv[1:])
     for problem in found:
         print(problem)
     sys.exit(1 if found else 0)

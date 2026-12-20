@@ -36,4 +36,19 @@ python3 scripts/check.py
 
 ## 公開
 
-公開の方法 (GitHub Pages など) とドメインの設定はまだしていない。
+GitHub Pages で、`main` ブランチの一番上 (`/`) をそのまま公開する。`CNAME` に `www.indigobox.com`、`.nojekyll` で Jekyll の変換を止める。
+ふだんの変更は `develop` に入れ、公開するときに `develop` を `main` にマージする。
+
+公開する前に、仮置きが残っていないことを確かめる:
+
+```sh
+python3 scripts/check.py --release
+```
+
+### はじめて公開するときの設定 (まだしていない)
+
+1. GitHub Pages は、組織が無料プランのままでは非公開のリポジトリから公開できない。リポジトリを公開にするか、有料プランにする
+2. 仮置き (`{{CONTACT_EMAIL}}`・`{{FEEDBACK_FORM_URL}}`) を決めて置き換え、`develop` を `main` にマージする
+3. リポジトリの Settings → Pages で、Source を「Deploy from a branch」、ブランチを `main`・フォルダを `/ (root)` にする
+4. ドメインの DNS に、`www` の CNAME レコード (`indigo-box-limited.github.io`) を足す。`indigobox.com` (www なし) からも開けるようにするなら、GitHub Pages の A レコード (185.199.108.153・185.199.109.153・185.199.110.153・185.199.111.153) も足す
+5. DNS が通ったら、Settings → Pages の「Enforce HTTPS」を入れる
