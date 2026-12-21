@@ -1,10 +1,13 @@
 {%- comment %}
-t: the words of this language. file: this page in the public URL (an index page is its folder).
-Every page lists all its translations (hreflang, with x-default: the top, which picks a language),
-and the top page alone (data-auto-lang) lets assets/lang.js move a new reader to their language.
+t: the words of this language. Where the page is (file, public, root, lroot, app) comes from
+_includes/paths.html. Every page lists all its translations (hreflang, with x-default: the same
+page in Japanese, or the top, which picks a language), and the top page alone (data-auto-lang)
+lets assets/lang.js move a new reader to their language. The pages of an app (apps/<slug>/)
+also have the app's navigation and its tagline in the footer.
 {% endcomment -%}
 {%- assign t = site.data.i18n[page.lang] -%}
-{%- if page.name == 'index.html' %}{% assign file = '' %}{% else %}{% assign file = page.name %}{% endif -%}
+{%- include paths.html -%}
+{%- capture original %}{{ root }}apps/indigo-launcher/privacy.html{% endcapture -%}
 <!DOCTYPE html>
 <html lang="{{ page.lang }}"{% if page.url == '/' %} data-auto-lang{% endif %}>
 <head>
@@ -12,31 +15,37 @@ and the top page alone (data-auto-lang) lets assets/lang.js move a new reader to
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}">
-  <link rel="stylesheet" href="{{ t.root }}assets/style.css">
+  <link rel="stylesheet" href="{{ root }}assets/style.css">
 {%- for l in site.data.languages %}
-  <link rel="alternate" hreflang="{{ l.code }}" href="{{ site.url }}/{{ l.folder }}{{ file }}">
+  <link rel="alternate" hreflang="{{ l.code }}" href="{{ site.url }}/{{ l.folder }}{{ public }}">
 {%- endfor %}
-  <link rel="alternate" hreflang="x-default" href="{{ site.url }}/{{ file }}">
-  <script src="{{ t.root }}assets/lang.js"></script>
+  <link rel="alternate" hreflang="x-default" href="{{ site.url }}/{{ public }}">
+  <script src="{{ root }}assets/lang.js"></script>
 </head>
 <body>
   <header class="site">
     <div class="wrap">
-      <a class="brand" href="index.html">Indigo Launcher</a>
+      <a class="brand" href="{{ lroot }}index.html">Indigo Box</a>
 {% include nav.html %}
     </div>
   </header>
+{%- if app %}
+{% include app-nav.html %}
+{%- endif %}
 {%- if t.translation_note %}
   <div class="wrap">
-    <p class="translation-note">{{ t.translation_note }}{% if page.name == 'privacy.html' %} {{ t.privacy_note }}{% endif %}</p>
+    <p class="translation-note">{{ t.translation_note }}{% if page.name == 'privacy.html' %} {{ t.privacy_note | replace: 'ORIGINAL', original }}{% endif %}</p>
   </div>
 {%- endif %}
 {{ content }}
   <footer class="site">
     <div class="wrap">
-      <span>{{ t.tagline }}</span>
-{%- for item in site.data.nav %}{% if item.footer %}
+      <span>{% if app %}{{ app.tagline[page.lang] }}{% else %}{{ t.tagline }}{% endif %}</span>
+{%- if app %}{% for item in app.nav %}{% if item.footer %}
       <a href="{{ item.href }}">{{ item[page.lang] }}</a>
+{%- endif %}{% endfor %}{% endif %}
+{%- for item in site.data.nav %}{% if item.footer %}
+      <a href="{{ lroot }}{{ item.href }}">{{ item[page.lang] }}</a>
 {%- endif %}{% endfor %}
       <span>&copy; Indigo Box</span>
     </div>

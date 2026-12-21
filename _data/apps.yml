@@ -1,0 +1,51 @@
+# The apps of Indigo Box. Each has its pages under apps/<slug>/ in every language folder, and is
+# listed on the top page (_includes/app-list.html). To add an app, add it here, make its pages in
+# every language and add it to APPS (and APP_ICONS) of scripts/check.py and to _data/nav.yml.
+# icon: the path from the top of the site; tagline: one line about the app in each language (shown
+#   on the top page and in the footer of the app's pages)
+# nav: the navigation inside the app's pages (href: the file in apps/<slug>/; footer: also in the footer)
+- slug: indigo-launcher
+  name: Indigo Launcher
+  icon: assets/apps/indigo-launcher.svg
+  tagline:
+    ja: Indigo Launcher は Android のホームアプリです。
+    en: Indigo Launcher is a home screen app for Android.
+    zh-CN: Indigo Launcher 是一款 Android 主屏幕应用。
+    ko: Indigo Launcher는 Android용 홈 화면 앱입니다.
+    es: Indigo Launcher es una app de pantalla de inicio para Android.
+    pt: O Indigo Launcher é um app de tela inicial para Android.
+    hi: Indigo Launcher, Android के लिए एक होम स्क्रीन ऐप है।
+  nav:
+    - href: index.html
+      ja: 概要
+      en: Overview
+      zh-CN: 概述
+      ko: 개요
+      es: Resumen
+      pt: Visão geral
+      hi: अवलोकन
+    - href: faq.html
+      ja: 使い方・FAQ
+      en: Help & FAQ
+      zh-CN: 帮助与常见问题
+      ko: 도움말 및 FAQ
+      es: Ayuda y preguntas frecuentes
+      pt: Ajuda e perguntas frequentes
+      hi: सहायता और FAQ
+    - href: privacy.html
+      ja: プライバシー ポリシー
+      en: Privacy policy
+      zh-CN: 隐私政策
+      ko: 개인정보처리방침
+      es: Política de privacidad
+      pt: Política de privacidade
+      hi: गोपनीयता नीति
+      footer: true
+    - href: feedback.html
+      ja: フィードバック
+      en: Feedback
+      zh-CN: 反馈
+      ko: 의견 보내기
+      es: Comentarios
+      pt: Feedback
+      hi: सुझाव

@@ -1,0 +1,13 @@
+{%- comment %} The apps of Indigo Box (_data/apps.yml) for the top page: icon, name, one line and a link to its page {% endcomment -%}
+{%- include paths.html -%}
+    <ul class="apps">
+{%- for a in site.data.apps %}
+      <li>
+        <a href="{{ lroot }}apps/{{ a.slug }}/index.html">
+          <img src="{{ root }}{{ a.icon }}" alt="" width="72" height="72">
+          <strong>{{ a.name }}</strong>
+          <span>{{ a.tagline[page.lang] }}</span>
+        </a>
+      </li>
+{%- endfor %}
+    </ul>

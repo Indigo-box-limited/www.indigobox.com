@@ -1,4 +1,4 @@
-{%- comment %} The same page in every language (the same file name). t comes from _layouts/default.html {% endcomment -%}
+{%- comment %} The same page in every language (the same file name). t comes from _layouts/default.html; root and file from _includes/paths.html {% endcomment -%}
 <details class="lang-switch">
           <summary><span class="lang-label">{{ t.language }}</span>{% for l in site.data.languages %}{% if l.code == page.lang %} {{ l.name }}{% endif %}{% endfor %}</summary>
           <ul>
@@ -6,7 +6,7 @@
 {%- if l.code == page.lang %}
             <li><span class="lang-current" lang="{{ l.code }}">{{ l.name }}</span></li>
 {%- else %}
-            <li><a href="{{ t.root }}{{ l.folder }}{{ page.name }}" hreflang="{{ l.code }}" lang="{{ l.code }}">{{ l.name }}</a></li>
+            <li><a href="{{ root }}{{ l.folder }}{{ file }}" hreflang="{{ l.code }}" lang="{{ l.code }}">{{ l.name }}</a></li>
 {%- endif %}
 {%- endfor %}
           </ul>

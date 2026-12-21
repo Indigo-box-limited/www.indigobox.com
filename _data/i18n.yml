@@ -1,45 +1,38 @@
 # Words of the shared parts (layout and includes) for each language (keys: the codes of languages.yml).
-# root: the path from a page of the language to the top of the site
-# language: the label of the language switch
+# language: the label of the language switch; tagline: the footer of the site's own pages (the
+#   pages of an app show the app's tagline from _data/apps.yml)
 # translation_note: shown at the top of every translated page; privacy_note: added on privacy.html
-#   (it links to the Japanese original, which is ../../privacy.html from every translation)
+#   (ORIGINAL becomes the link to the Japanese original, apps/indigo-launcher/privacy.html)
 ja:
-  root: ""
   language: 言語
-  tagline: Indigo Launcher は Android のホームアプリです。
+  tagline: Indigo Box は、自分に合わせて作り込める Android のアプリを作っています。
 en:
-  root: "../../"
   language: Language
-  tagline: Indigo Launcher is a home screen app for Android.
+  tagline: Indigo Box makes Android apps you can shape to fit the way you work.
   translation_note: This page was translated from Japanese by AI.
-  privacy_note: The <a href="../../privacy.html">Japanese original</a> is the authoritative version of this privacy policy.
+  privacy_note: The <a href="ORIGINAL">Japanese original</a> is the authoritative version of this privacy policy.
 zh-CN:
-  root: "../../"
   language: 语言
-  tagline: Indigo Launcher 是一款 Android 主屏幕应用。
+  tagline: Indigo Box 开发可以按自己的方式打造的 Android 应用。
   translation_note: 本页面由 AI 从日语翻译而来。
-  privacy_note: 本隐私政策以<a href="../../privacy.html">日语原文</a>为准。
+  privacy_note: 本隐私政策以<a href="ORIGINAL">日语原文</a>为准。
 ko:
-  root: "../../"
   language: 언어
-  tagline: Indigo Launcher는 Android용 홈 화면 앱입니다.
+  tagline: Indigo Box는 나에게 맞게 다듬어 쓸 수 있는 Android 앱을 만듭니다.
   translation_note: 이 페이지는 AI가 일본어에서 번역했습니다.
-  privacy_note: 이 개인정보처리방침은 <a href="../../privacy.html">일본어 원문</a>을 기준으로 합니다.
+  privacy_note: 이 개인정보처리방침은 <a href="ORIGINAL">일본어 원문</a>을 기준으로 합니다.
 es:
-  root: "../../"
   language: Idioma
-  tagline: Indigo Launcher es una app de pantalla de inicio para Android.
+  tagline: Indigo Box crea apps para Android que puedes adaptar a tu forma de trabajar.
   translation_note: Esta página fue traducida del japonés mediante IA.
-  privacy_note: La versión que prevalece de esta política de privacidad es el <a href="../../privacy.html">original en japonés</a>.
+  privacy_note: La versión que prevalece de esta política de privacidad es el <a href="ORIGINAL">original en japonés</a>.
 pt:
-  root: "../../"
   language: Idioma
-  tagline: O Indigo Launcher é um app de tela inicial para Android.
+  tagline: A Indigo Box cria apps para Android que você pode moldar ao seu jeito de trabalhar.
   translation_note: Esta página foi traduzida do japonês por IA.
-  privacy_note: A versão que prevalece desta política de privacidade é o <a href="../../privacy.html">original em japonês</a>.
+  privacy_note: A versão que prevalece desta política de privacidade é o <a href="ORIGINAL">original em japonês</a>.
 hi:
-  root: "../../"
   language: भाषा
-  tagline: Indigo Launcher, Android के लिए एक होम स्क्रीन ऐप है।
+  tagline: Indigo Box ऐसे Android ऐप बनाता है जिन्हें आप अपने काम करने के तरीके के अनुसार ढाल सकते हैं।
   translation_note: इस पेज का जापानी से AI द्वारा अनुवाद किया गया है।
-  privacy_note: इस गोपनीयता नीति का <a href="../../privacy.html">जापानी मूल</a> ही मान्य संस्करण है।
+  privacy_note: इस गोपनीयता नीति का <a href="ORIGINAL">जापानी मूल</a> ही मान्य संस्करण है।

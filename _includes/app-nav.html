@@ -1,0 +1,12 @@
+{%- comment %} The navigation inside an app's pages (its nav in _data/apps.yml). Set by _includes/paths.html: app, file {% endcomment -%}
+  <div class="app-bar">
+    <div class="wrap">
+      <a class="app-name" href="index.html"><img src="{{ root }}{{ app.icon }}" alt="" width="28" height="28">{{ app.name }}</a>
+      <nav class="app-nav">
+{%- for item in app.nav %}
+{%- capture here %}apps/{{ app.slug }}/{{ item.href }}{% endcapture %}
+        <a href="{{ item.href }}"{% if here == file %} aria-current="page"{% endif %}>{{ item[page.lang] }}</a>
+{%- endfor %}
+      </nav>
+    </div>
+  </div>
