@@ -102,3 +102,36 @@ footer.site {
   font-size: 0.9rem;
 }
 footer.site .wrap { padding-top: 18px; padding-bottom: 28px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+
+/* The language switch (_includes/lang-switch.html): a list that opens from the header */
+.lang-switch { position: relative; }
+.lang-switch summary { cursor: pointer; color: var(--indigo); list-style: none; }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary::after { content: " ▾"; }
+.lang-switch .lang-label { margin-right: 0.4em; color: var(--muted); }
+.lang-switch ul {
+  position: absolute;
+  right: 0;
+  z-index: 10;
+  margin: 6px 0 0;
+  padding: 6px 0;
+  list-style: none;
+  min-width: 10em;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+}
+.lang-switch li a, .lang-switch li span { display: block; padding: 4px 14px; }
+.lang-switch .lang-current { font-weight: 700; }
+
+/* The note at the top of a translated page */
+.translation-note {
+  margin: 16px 0 0;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}

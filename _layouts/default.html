@@ -1,15 +1,23 @@
-{%- comment %} t: the words of this language; alternate: the same page in the other language (the same file name) {% endcomment -%}
+{%- comment %}
+t: the words of this language. file: this page in the public URL (an index page is its folder).
+Every page lists all its translations (hreflang, with x-default: the top, which picks a language),
+and the top page alone (data-auto-lang) lets assets/lang.js move a new reader to their language.
+{% endcomment -%}
 {%- assign t = site.data.i18n[page.lang] -%}
-{%- capture alternate %}{{ t.root }}{% if page.lang == 'ja' %}en/{% endif %}{{ page.name }}{% endcapture -%}
+{%- if page.name == 'index.html' %}{% assign file = '' %}{% else %}{% assign file = page.name %}{% endif -%}
 <!DOCTYPE html>
-<html lang="{{ page.lang }}">
+<html lang="{{ page.lang }}"{% if page.url == '/' %} data-auto-lang{% endif %}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}">
   <link rel="stylesheet" href="{{ t.root }}assets/style.css">
-  <link rel="alternate" hreflang="{{ t.other_lang }}" href="{{ alternate }}">
+{%- for l in site.data.languages %}
+  <link rel="alternate" hreflang="{{ l.code }}" href="{{ site.url }}/{{ l.folder }}{{ file }}">
+{%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ site.url }}/{{ file }}">
+  <script src="{{ t.root }}assets/lang.js"></script>
 </head>
 <body>
   <header class="site">
@@ -18,6 +26,11 @@
 {% include nav.html %}
     </div>
   </header>
+{%- if t.translation_note %}
+  <div class="wrap">
+    <p class="translation-note">{{ t.translation_note }}{% if page.name == 'privacy.html' %} {{ t.privacy_note }}{% endif %}</p>
+  </div>
+{%- endif %}
 {{ content }}
   <footer class="site">
     <div class="wrap">

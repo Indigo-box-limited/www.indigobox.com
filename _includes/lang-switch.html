@@ -1,2 +1,13 @@
-{%- comment %} t and alternate come from _layouts/default.html {% endcomment -%}
-<a href="{{ alternate }}" hreflang="{{ t.other_lang }}">{{ t.other_name }}</a>
+{%- comment %} The same page in every language (the same file name). t comes from _layouts/default.html {% endcomment -%}
+<details class="lang-switch">
+          <summary><span class="lang-label">{{ t.language }}</span>{% for l in site.data.languages %}{% if l.code == page.lang %} {{ l.name }}{% endif %}{% endfor %}</summary>
+          <ul>
+{%- for l in site.data.languages %}
+{%- if l.code == page.lang %}
+            <li><span class="lang-current" lang="{{ l.code }}">{{ l.name }}</span></li>
+{%- else %}
+            <li><a href="{{ t.root }}{{ l.folder }}{{ page.name }}" hreflang="{{ l.code }}" lang="{{ l.code }}">{{ l.name }}</a></li>
+{%- endif %}
+{%- endfor %}
+          </ul>
+        </details>

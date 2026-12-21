@@ -1,12 +1,45 @@
-# Words of the shared parts (layout and includes) for each language.
+# Words of the shared parts (layout and includes) for each language (keys: the codes of languages.yml).
 # root: the path from a page of the language to the top of the site
+# language: the label of the language switch
+# translation_note: shown at the top of every translated page; privacy_note: added on privacy.html
+#   (it links to the Japanese original, which is ../../privacy.html from every translation)
 ja:
   root: ""
-  other_lang: en
-  other_name: English
+  language: 言語
   tagline: Indigo Launcher は Android のホームアプリです。
 en:
-  root: "../"
-  other_lang: ja
-  other_name: 日本語
+  root: "../../"
+  language: Language
   tagline: Indigo Launcher is a home screen app for Android.
+  translation_note: This page was translated from Japanese by AI.
+  privacy_note: The <a href="../../privacy.html">Japanese original</a> is the authoritative version of this privacy policy.
+zh-CN:
+  root: "../../"
+  language: 语言
+  tagline: Indigo Launcher 是一款 Android 主屏幕应用。
+  translation_note: 本页面由 AI 从日语翻译而来。
+  privacy_note: 本隐私政策以<a href="../../privacy.html">日语原文</a>为准。
+ko:
+  root: "../../"
+  language: 언어
+  tagline: Indigo Launcher는 Android용 홈 화면 앱입니다.
+  translation_note: 이 페이지는 AI가 일본어에서 번역했습니다.
+  privacy_note: 이 개인정보처리방침은 <a href="../../privacy.html">일본어 원문</a>을 기준으로 합니다.
+es:
+  root: "../../"
+  language: Idioma
+  tagline: Indigo Launcher es una app de pantalla de inicio para Android.
+  translation_note: Esta página fue traducida del japonés mediante IA.
+  privacy_note: La versión que prevalece de esta política de privacidad es el <a href="../../privacy.html">original en japonés</a>.
+pt:
+  root: "../../"
+  language: Idioma
+  tagline: O Indigo Launcher é um app de tela inicial para Android.
+  translation_note: Esta página foi traduzida do japonês por IA.
+  privacy_note: A versão que prevalece desta política de privacidade é o <a href="../../privacy.html">original em japonês</a>.
+hi:
+  root: "../../"
+  language: भाषा
+  tagline: Indigo Launcher, Android के लिए एक होम स्क्रीन ऐप है।
+  translation_note: इस पेज का जापानी से AI द्वारा अनुवाद किया गया है।
+  privacy_note: इस गोपनीयता नीति का <a href="../../privacy.html">जापानी मूल</a> ही मान्य संस्करण है।

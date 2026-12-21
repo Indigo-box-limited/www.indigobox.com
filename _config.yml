@@ -6,7 +6,12 @@ lang: ja
 theme: null
 # The contact address for privacy and contact pages ({{ site.contact_email }})
 contact_email: seiji.tonouchi@indigobox.co.nz
+# redirect_from: in front matter makes a page that sends the old URL to the page (GitHub Pages
+# cannot redirect on the server). Used for the old English pages (/en/ → /international/en/).
+plugins:
+  - jekyll-redirect-from
 
+# The language of each folder (the same codes as _data/languages.yml)
 defaults:
   - scope:
       path: ""
@@ -14,9 +19,29 @@ defaults:
       layout: default
       lang: ja
   - scope:
-      path: "en"
+      path: "international/en"
     values:
       lang: en
+  - scope:
+      path: "international/zh-cn"
+    values:
+      lang: zh-CN
+  - scope:
+      path: "international/ko"
+    values:
+      lang: ko
+  - scope:
+      path: "international/es"
+    values:
+      lang: es
+  - scope:
+      path: "international/pt"
+    values:
+      lang: pt
+  - scope:
+      path: "international/hi"
+    values:
+      lang: hi
 
 exclude:
   - README.md
