@@ -56,7 +56,7 @@ class Page(HTMLParser):
         elif tag == "a":
             if attrs.get("hreflang"):
                 self.switch.append((attrs["hreflang"], attrs.get("href")))
-            if self._in_nav:
+            if self._in_nav and not attrs.get("hreflang"):  # the language switch differs per page
                 self._in_nav_link = True
                 self.nav.append([attrs.get("href"), ""])
                 if attrs.get("aria-current") == "page":
