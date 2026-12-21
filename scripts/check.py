@@ -55,7 +55,7 @@ LANGS = (
     ("international/hi/", "hi"),
 )
 ORIGINAL = "ja"
-# The old English pages, which now only redirect to international/en/
+# The old English pages (en/), which now only redirect to international/en/
 OLD_EN = ("en/", "international/en/")
 # The launcher's resources (the sibling repository), to compare the languages with
 LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
@@ -243,9 +243,10 @@ def check_app_icons(res: Path = LAUNCHER_RES) -> list[str]:
             problems.append(f"missing icon of {app}: {icon} (export it with scripts/app_icon.py)")
     if not res.is_dir():
         return problems  # the launcher is not checked out next to the site; nothing to compare
-    spec = importlib.util.spec_from_file_location("app_icon", ROOT / "scripts" / "app_icon.py")
-    if spec is None or not (ROOT / "scripts" / "app_icon.py").is_file():
+    script = ROOT / "scripts" / "app_icon.py"
+    if not script.is_file():
         return problems + ["missing scripts/app_icon.py (exports the launcher's icon)"]
+    spec = importlib.util.spec_from_file_location("app_icon", script)
     app_icon = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(app_icon)
     icon = ROOT / APP_ICONS["indigo-launcher"]
