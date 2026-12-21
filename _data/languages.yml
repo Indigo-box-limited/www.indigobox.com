@@ -1,0 +1,26 @@
+# The languages of the site, in the order of the language switch: the same as the launcher's
+# (res/values*/strings.xml; scripts/check.py compares them). Japanese is the original at the top;
+# the others are AI translations under international/<folder>/.
+# code: the lang and hreflang (also in _config.yml defaults); folder: the path from the top;
+# name: the language's own name, shown in the language switch
+- code: ja
+  folder: ""
+  name: 日本語
+- code: en
+  folder: international/en/
+  name: English
+- code: zh-CN
+  folder: international/zh-cn/
+  name: 简体中文
+- code: ko
+  folder: international/ko/
+  name: 한국어
+- code: es
+  folder: international/es/
+  name: Español
+- code: pt
+  folder: international/pt/
+  name: Português
+- code: hi
+  folder: international/hi/
+  name: हिन्दी
