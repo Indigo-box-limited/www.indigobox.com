@@ -1,0 +1,31 @@
+{%- assign t = site.data.i18n[page.lang] -%}
+{%- capture alternate %}{{ t.root }}{% if page.lang == 'ja' %}en/{% endif %}{{ page.name }}{% endcapture -%}
+<!DOCTYPE html>
+<html lang="{{ page.lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="stylesheet" href="{{ t.root }}assets/style.css">
+  <link rel="alternate" hreflang="{{ t.other_lang }}" href="{{ alternate }}">
+</head>
+<body>
+  <header class="site">
+    <div class="wrap">
+      <a class="brand" href="index.html">Indigo Launcher</a>
+{% include nav.html %}
+    </div>
+  </header>
+{{ content }}
+  <footer class="site">
+    <div class="wrap">
+      <span>{{ t.tagline }}</span>
+{%- for item in site.data.nav %}{% if item.footer %}
+      <a href="{{ item.href }}">{{ item[page.lang] }}</a>
+{%- endif %}{% endfor %}
+      <span>&copy; Indigo Box</span>
+    </div>
+  </footer>
+</body>
+</html>

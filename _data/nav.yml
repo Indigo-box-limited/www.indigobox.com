@@ -1,0 +1,16 @@
+# The navigation of every page. To add an item, add it here with its words in both languages.
+# href: the file name (the same in ja/ and en/); footer: also show it in the footer
+- href: index.html
+  ja: トップ
+  en: Home
+- href: faq.html
+  ja: 使い方・FAQ
+  en: Help & FAQ
+- href: privacy.html
+  ja: プライバシー ポリシー
+  en: Privacy policy
+  footer: true
+- href: contact.html
+  ja: お問い合わせ
+  en: Contact
+  footer: true
