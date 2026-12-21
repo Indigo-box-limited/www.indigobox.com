@@ -1,0 +1,12 @@
+# Words of the shared parts (layout and includes) for each language.
+# root: the path from a page of the language to the top of the site
+ja:
+  root: ""
+  other_lang: en
+  other_name: English
+  tagline: Indigo Launcher は Android のホームアプリです。
+en:
+  root: "../"
+  other_lang: ja
+  other_name: 日本語
+  tagline: Indigo Launcher is a home screen app for Android.

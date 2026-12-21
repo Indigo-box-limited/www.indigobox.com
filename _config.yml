@@ -1,0 +1,27 @@
+# Jekyll settings for www.indigobox.co.nz (built by GitHub Pages from the published branch)
+title: Indigo Launcher
+url: https://www.indigobox.co.nz
+lang: ja
+# No theme: the pages use _layouts/ and assets/style.css (GitHub Pages would add Primer's CSS)
+theme: null
+# The contact address for privacy and contact pages ({{ site.contact_email }})
+contact_email: seiji.tonouchi@indigobox.co.nz
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+      lang: ja
+  - scope:
+      path: "en"
+    values:
+      lang: en
+
+exclude:
+  - README.md
+  - scripts/
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - .bundle/
