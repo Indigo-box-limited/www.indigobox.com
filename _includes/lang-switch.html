@@ -1,2 +1,2 @@
-{%- assign t = site.data.i18n[page.lang] -%}
-<a href="{{ t.root }}{% if page.lang == 'ja' %}en/{% endif %}{{ page.name }}" hreflang="{{ t.other_lang }}">{{ t.other_name }}</a>
+{%- comment %} t and alternate come from _layouts/default.html {% endcomment -%}
+<a href="{{ alternate }}" hreflang="{{ t.other_lang }}">{{ t.other_name }}</a>

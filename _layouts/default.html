@@ -1,3 +1,4 @@
+{%- comment %} t: the words of this language; alternate: the same page in the other language (the same file name) {% endcomment -%}
 {%- assign t = site.data.i18n[page.lang] -%}
 {%- capture alternate %}{{ t.root }}{% if page.lang == 'ja' %}en/{% endif %}{{ page.name }}{% endcapture -%}
 <!DOCTYPE html>
