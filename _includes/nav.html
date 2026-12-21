@@ -1,6 +1,7 @@
-      <nav>
+{%- comment %} The site navigation. Set by _includes/paths.html: file, lroot {% endcomment -%}
+      <nav class="site-nav">
 {%- for item in site.data.nav %}
-        <a href="{{ item.href }}"{% if item.href == page.name %} aria-current="page"{% endif %}>{{ item[page.lang] }}</a>
+        <a href="{{ lroot }}{{ item.href }}"{% if item.href == file %} aria-current="page"{% endif %}>{{ item[page.lang] }}</a>
 {%- endfor %}
         {% include lang-switch.html %}
       </nav>

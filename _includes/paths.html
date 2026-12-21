@@ -1,0 +1,18 @@
+{%- comment %}
+Where this page is. Sets (for the layout and the includes):
+  file: the page's path from its language's folder (apps/indigo-launcher/faq.html; the same in every language)
+  public: the same in the public URL (an index page is its folder: apps/indigo-launcher/)
+  root: the path from the page to the top of the site; lroot: to the top of its language's folder
+  app: the app the page belongs to (_data/apps.yml), or nil for the site's own pages
+{% endcomment -%}
+{%- assign language = site.data.languages | where: "code", page.lang | first -%}
+{%- assign file = page.path | remove_first: language.folder -%}
+{%- assign public = page.url | remove_first: "/" | remove_first: language.folder -%}
+{%- assign parts = page.path | split: "/" -%}
+{%- assign root = "" -%}
+{%- for i in (2..parts.size) %}{% assign root = root | append: "../" %}{% endfor -%}
+{%- assign parts = file | split: "/" -%}
+{%- assign lroot = "" -%}
+{%- for i in (2..parts.size) %}{% assign lroot = lroot | append: "../" %}{% endfor -%}
+{%- assign app = nil -%}
+{%- if parts[0] == "apps" and parts.size > 2 %}{% assign app = site.data.apps | where: "slug", parts[1] | first %}{% endif -%}

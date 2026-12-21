@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Check the site built by Jekyll (_site/): every page exists in every language, has the right
-lang and title, lists all its translations (hreflang in <head>, with x-default, and the language
-switch), shares the same navigation as the other pages of its language, carries the AI
-translation note when translated, has no broken internal links, and no placeholder or
-unrendered Liquid is left. Also checks the redirects from the old English URLs (/en/), the
-language picker script (assets/lang.js, tested with Node), that the sources use the layout, and
-that the site languages are the launcher's languages (its res/values-*/strings.xml).
+"""Check the site built by Jekyll (_site/): the Indigo Box top page, the contact page and the
+pages of each app (apps/<app>/) exist in every language, have the right lang and title, list all
+their translations (hreflang in <head>, with x-default, and the language switch), share the same
+site navigation as the other pages of their language (and the app pages the same app
+navigation), carry the AI translation note when translated, have no broken internal links (also
+in subfolders, with their #anchors, and none through a redirect), and no placeholder or
+unrendered Liquid is left. The top page links to every app with its icon, which is the
+launcher's icon (exported by scripts/app_icon.py). Also checks the redirects from the old URLs
+(the pages that moved under apps/, and the old English /en/), the language picker script
+(assets/lang.js, tested with Node), that the sources use the layout, and that the site
+languages are the launcher's languages (its res/values-*/strings.xml).
 
 Build first, then run from anywhere:
   bundle exec jekyll build
   python3 scripts/check.py   (exits 1 and prints problems on failure)
 """
+import importlib.util
 import json
 import re
 import shutil
@@ -22,9 +27,23 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 SITE_URL = "https://www.indigobox.co.nz"
-PAGES = ["index.html", "faq.html", "privacy.html", "contact.html", "feedback.html"]
+# The apps that have pages under apps/<slug>/ (the same as _data/apps.yml)
+APPS = ["indigo-launcher"]
+APP_PAGES = ["index.html", "faq.html", "privacy.html", "feedback.html"]
+# The pages of the site itself (Indigo Box); their titles name Indigo Box
+SITE_PAGES = ["index.html", "contact.html"]
+# Every page of a language, by its path from the language's folder
+PAGES = SITE_PAGES + [f"apps/{app}/{page}" for app in APPS for page in APP_PAGES]
 # Pages that must give the contact email address as a mailto: link
-MAIL_PAGES = ["privacy.html", "contact.html", "feedback.html"]
+MAIL_PAGES = ["contact.html"] + [f"apps/{app}/{page}" for app in APPS for page in ("privacy.html", "feedback.html")]
+# The site navigation of every page: the top, each app and the contact page
+SITE_NAV = ["index.html"] + [f"apps/{app}/index.html" for app in APPS] + ["contact.html"]
+# The pages that moved from the top of a language's folder to an app (old URLs redirect there)
+MOVED = {page: f"apps/indigo-launcher/{page}" for page in ("faq.html", "privacy.html", "feedback.html")}
+# The original privacy policy, which the translated ones link to
+PRIVACY = "apps/indigo-launcher/privacy.html"
+# The icon of each app on the top page, and the launcher's icon it is exported from
+APP_ICONS = {"indigo-launcher": "assets/apps/indigo-launcher.svg"}
 # (folder, lang) of every language. Japanese is the original at the top; the others are translations.
 LANGS = (
     ("", "ja"),
@@ -36,10 +55,11 @@ LANGS = (
     ("international/hi/", "hi"),
 )
 ORIGINAL = "ja"
-# The old English pages, which now only redirect to international/en/
+# The old English pages (en/), which now only redirect to international/en/
 OLD_EN = ("en/", "international/en/")
 # The launcher's resources (the sibling repository), to compare the languages with
 LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
+REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
 # Files of the repository that must not be published
 NOT_PUBLISHED = ["README.md", "Gemfile", "Gemfile.lock", "scripts", "vendor"]
 EMAIL = re.compile(r"^mailto:[^@\s]+@[^@\s]+\.[a-z]{2,}$")
@@ -52,7 +72,25 @@ PLACEHOLDER = re.compile(
 
 def url_of(folder: str, page: str) -> str:
     """The public URL of a page (an index page is its folder)."""
-    return f"{SITE_URL}/{folder}{'' if page == 'index.html' else page}"
+    if page == "index.html" or page.endswith("/index.html"):
+        page = page[: -len("index.html")]
+    return f"{SITE_URL}/{folder}{page}"
+
+
+def app_of(page: str) -> str | None:
+    """The app a page belongs to (apps/<app>/...), or None for a page of the site itself."""
+    parts = page.split("/")
+    return parts[1] if len(parts) > 2 and parts[0] == "apps" else None
+
+
+def target(path: Path, href: str) -> Path:
+    """The file a relative link of the page at path opens (a folder opens its index.html)."""
+    found = (path.parent / href.split("#")[0]).resolve()
+    return found / "index.html" if found.is_dir() else found
+
+
+def is_redirect(path: Path) -> bool:
+    return path.is_file() and bool(REFRESH.search(path.read_text(encoding="utf-8")))
 
 
 class Page(HTMLParser):
@@ -63,13 +101,16 @@ class Page(HTMLParser):
         self.title = ""
         self.alternates = []  # (hreflang, href) of <link rel="alternate">
         self.switch = []  # (hreflang, href) of <a hreflang> (the language switch)
-        self.nav = []  # [href, text] inside <nav>
-        self.current = []  # href of the nav item marked aria-current="page"
+        self.navs = {}  # class of each <nav> → [href, text] of its links
+        self.current = []  # href of the nav items marked aria-current="page"
+        self.ids = set()  # id of every element (the targets of #anchors)
+        self.images = []  # src of <img>
+        self.brand = []  # href of the header's brand link
         self.scripts = []  # src of <script>
         self.auto_lang = False  # the page asks assets/lang.js to pick the reader's language
         self.notes = []  # links inside the translation note (one list per note)
         self._in_title = False
-        self._in_nav = False
+        self._nav = None  # the class of the <nav> being read
         self._in_nav_link = False
         self._note_depth = 0
 
@@ -82,12 +123,17 @@ class Page(HTMLParser):
         elif "translation-note" in (attrs.get("class") or "").split():
             self._note_depth = 1
             self.notes.append([])
+        if attrs.get("id"):
+            self.ids.add(attrs["id"])
+        if tag == "img" and attrs.get("src"):
+            self.images.append(attrs["src"])
         if tag == "html":
             self.lang = attrs.get("lang")
         elif tag == "title":
             self._in_title = True
         elif tag == "nav":
-            self._in_nav = True
+            self._nav = attrs.get("class") or ""
+            self.navs.setdefault(self._nav, [])
         elif tag == "script" and attrs.get("src"):
             self.scripts.append(attrs["src"])
         elif tag == "link" and attrs.get("rel") == "alternate":
@@ -95,9 +141,11 @@ class Page(HTMLParser):
         elif tag == "a":
             if attrs.get("hreflang"):
                 self.switch.append((attrs["hreflang"], attrs.get("href")))
-            if self._in_nav and not attrs.get("hreflang"):  # the language switch differs per page
+            if "brand" in (attrs.get("class") or "").split():
+                self.brand.append(attrs.get("href"))
+            if self._nav is not None and not attrs.get("hreflang"):  # the language switch differs per page
                 self._in_nav_link = True
-                self.nav.append([attrs.get("href"), ""])
+                self.navs[self._nav].append([attrs.get("href"), ""])
                 if attrs.get("aria-current") == "page":
                     self.current.append(attrs.get("href"))
             if self._note_depth and attrs.get("href"):
@@ -117,7 +165,7 @@ class Page(HTMLParser):
         if tag == "title":
             self._in_title = False
         elif tag == "nav":
-            self._in_nav = False
+            self._nav = None
         elif tag == "a":
             self._in_nav_link = False
 
@@ -125,7 +173,7 @@ class Page(HTMLParser):
         if self._in_title:
             self.title += data
         if self._in_nav_link:
-            self.nav[-1][1] += data.strip()
+            self.navs[self._nav][-1][1] += data.strip()
 
 
 def app_languages(res: Path) -> set[str]:
@@ -164,12 +212,15 @@ def check_sources() -> list[str]:
     problems = []
     if (ROOT / ".nojekyll").exists():
         problems.append(".nojekyll stops Jekyll; remove it")
-    for name in ("_config.yml", "_layouts/default.html", "Gemfile", "assets/lang.js"):
+    for name in ("_config.yml", "_layouts/default.html", "Gemfile", "assets/lang.js", "_data/apps.yml"):
         if not (ROOT / name).is_file():
             problems.append(f"missing source: {name}")
     if (ROOT / OLD_EN[0]).exists():
         problems.append(f"{OLD_EN[0]} should be gone (moved to {OLD_EN[1]}; old URLs redirect)")
     for folder, _ in LANGS:
+        for old, new in MOVED.items():
+            if (ROOT / folder / old).exists():
+                problems.append(f"{folder}{old} should be gone (moved to {folder}{new}; the old URL redirects)")
         for page in PAGES:
             path = ROOT / folder / page
             if not path.is_file():
@@ -184,55 +235,103 @@ def check_sources() -> list[str]:
     return problems
 
 
-def check_page(name: str, path: Path, page: str, lang: str) -> tuple[list[str], list]:
-    """Checks one built page; returns the problems and its navigation."""
+def check_app_icons(res: Path = LAUNCHER_RES) -> list[str]:
+    """Each app's icon on the site is the launcher's icon, exported by scripts/app_icon.py."""
     problems = []
+    for app, icon in APP_ICONS.items():
+        if not (ROOT / icon).is_file():
+            problems.append(f"missing icon of {app}: {icon} (export it with scripts/app_icon.py)")
+    if not res.is_dir():
+        return problems  # the launcher is not checked out next to the site; nothing to compare
+    script = ROOT / "scripts" / "app_icon.py"
+    if not script.is_file():
+        return problems + ["missing scripts/app_icon.py (exports the launcher's icon)"]
+    spec = importlib.util.spec_from_file_location("app_icon", script)
+    app_icon = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app_icon)
+    icon = ROOT / APP_ICONS["indigo-launcher"]
+    if icon.is_file() and icon.read_text(encoding="utf-8") != app_icon.export(res):
+        problems.append(f"{APP_ICONS['indigo-launcher']} differs from the launcher's icon; "
+                        "export it again with scripts/app_icon.py")
+    return problems
+
+
+def in_folder(base: Path, path: Path) -> str:
+    """The path of a built file from a language's folder (to compare links across subfolders)."""
+    try:
+        return path.relative_to(base).as_posix()
+    except ValueError:
+        return "../" + path.as_posix()  # outside the language's folder
+
+
+def check_page(name: str, path: Path, folder: str, page: str, lang: str) -> tuple[list[str], dict]:
+    """Checks one built page; returns the problems and its navigations (class → [(page, text)])."""
+    problems = []
+    base = (SITE / folder).resolve()
     text = path.read_text(encoding="utf-8")
     parser = Page()
     parser.feed(text)
     if parser.lang != lang:
         problems.append(f"{name}: <html lang> should be {lang!r}, was {parser.lang!r}")
-    if "Indigo Launcher" not in parser.title:
-        problems.append(f"{name}: <title> should name Indigo Launcher, was {parser.title!r}")
+    owner = "Indigo Launcher" if app_of(page) == "indigo-launcher" else "Indigo Box"
+    if owner not in parser.title:
+        problems.append(f"{name}: <title> should name {owner}, was {parser.title!r}")
 
-    expected = {other: url_of(folder, page) for folder, other in LANGS}
+    expected = {other: url_of(other_folder, page) for other_folder, other in LANGS}
     expected["x-default"] = url_of("", page)
     found = dict(parser.alternates)
     if found != expected or len(parser.alternates) != len(expected):
         problems.append(f"{name}: <link rel=alternate> should be {expected}, was {parser.alternates}")
 
-    switch = {}
-    for hreflang, href in parser.switch:
-        switch[hreflang] = (path.parent / (href or "")).resolve()
-    for folder, other in LANGS:
+    switch = {hreflang: target(path, href or "") for hreflang, href in parser.switch}
+    for other_folder, other in LANGS:
         if other == lang:
             continue
-        target = (SITE / folder / page).resolve()
-        if switch.get(other) != target:
-            problems.append(f"{name}: no language switch to {folder}{page} (hreflang={other})")
+        if switch.get(other) != (SITE / other_folder / page).resolve():
+            problems.append(f"{name}: no language switch to {other_folder}{page} (hreflang={other})")
 
-    nav = [tuple(item) for item in parser.nav]
-    if not nav:
-        problems.append(f"{name}: no <nav>")
-    expected_current = [page] if page in [href for href, _ in nav] else []
-    if parser.current != expected_current:
-        problems.append(f"{name}: aria-current should mark {expected_current}, marked {parser.current}")
+    if [in_folder(base, target(path, href or "")) for href in parser.brand] != ["index.html"]:
+        problems.append(f"{name}: the brand in the header should link to {folder}index.html, was {parser.brand}")
+    navs = {cls: [(in_folder(base, target(path, href or "")), words) for href, words in items]
+            for cls, items in parser.navs.items()}
+    site_nav = [href for href, _ in navs.get("site-nav", [])]
+    if site_nav != SITE_NAV:
+        problems.append(f"{name}: <nav class=site-nav> should link to {SITE_NAV}, linked {site_nav}")
+    app = app_of(page)
+    app_nav = [href for href, _ in navs.get("app-nav", [])]
+    wanted_app_nav = [f"apps/{app}/{item}" for item in APP_PAGES] if app else []
+    if app_nav != wanted_app_nav:
+        problems.append(f"{name}: <nav class=app-nav> should link to {wanted_app_nav}, linked {app_nav}")
+    in_nav = [href for items in navs.values() for href, _ in items]
+    expected_current = [page] * in_nav.count(page)
+    current = [in_folder(base, target(path, href or "")) for href in parser.current]
+    if current != expected_current:
+        problems.append(f"{name}: aria-current should mark {expected_current}, marked {current}")
 
     if not any((path.parent / src).resolve() == (SITE / "assets/lang.js").resolve() for src in parser.scripts):
         problems.append(f"{name}: does not load assets/lang.js")
-    is_top = name == "index.html"
+    is_top = folder + page == "index.html"
     if parser.auto_lang != is_top:
         problems.append(f"{name}: data-auto-lang should be {'on' if is_top else 'off'} (only the top page picks a language)")
+
+    if page == "index.html":
+        links = {in_folder(base, target(path, href)) for href in parser.links if not re.match(r"^(https?:|mailto:|#)", href)}
+        images = {target(path, src) for src in parser.images}
+        for app_name, icon in APP_ICONS.items():
+            if f"apps/{app_name}/index.html" not in links:
+                problems.append(f"{name}: the top page should link to apps/{app_name}/")
+            if (SITE / icon).resolve() not in images:
+                problems.append(f"{name}: the top page should show the icon of {app_name} ({icon})")
 
     if lang == ORIGINAL:
         if parser.notes:
             problems.append(f"{name}: the original has a translation note")
     elif len(parser.notes) != 1:
         problems.append(f"{name}: should have one translation note (AI translation), had {len(parser.notes)}")
-    elif page == "privacy.html":
-        original = (SITE / "privacy.html").resolve()
-        if not any((path.parent / href).resolve() == original for href in parser.notes[0]):
-            problems.append(f"{name}: the translation note should link to the original privacy.html")
+    elif page == PRIVACY:
+        original = (SITE / PRIVACY).resolve()
+        if not any(target(path, href) == original for href in parser.notes[0]):
+            problems.append(f"{name}: the translation note should link to the original {PRIVACY}")
 
     mails = [link for link in parser.links if link.startswith("mailto:")]
     if page in MAIL_PAGES and not mails:
@@ -241,32 +340,50 @@ def check_page(name: str, path: Path, page: str, lang: str) -> tuple[list[str], 
         if not EMAIL.match(mail):
             problems.append(f"{name}: bad mailto: link {mail!r}")
     for link in parser.links:
-        if re.match(r"^(https?:|mailto:|#)", link):
+        if re.match(r"^(https?:|mailto:)", link):
             continue
         if not link:
             problems.append(f"{name}: empty link")
             continue
-        if not (path.parent / link.split("#")[0]).resolve().exists():
+        opened = target(path, link) if not link.startswith("#") else path.resolve()
+        if not opened.exists():
             problems.append(f"{name}: broken link {link}")
+        elif is_redirect(opened):
+            problems.append(f"{name}: link {link} goes through a redirect; link to the new URL")
+        elif "#" in link and opened.suffix == ".html":
+            anchor = link.split("#", 1)[1]
+            other = Page()
+            other.feed(opened.read_text(encoding="utf-8"))
+            if anchor and anchor not in other.ids:
+                problems.append(f"{name}: link {link}: no id={anchor!r} there")
     for match in PLACEHOLDER.finditer(text):
         problems.append(f"{name}: leftover placeholder {match.group(0)}")
-    return problems, nav
+    return problems, navs
+
+
+def redirects() -> dict[str, str]:
+    """The old URLs (paths in _site/) and the URL each must send the reader to."""
+    found = {}
+    for folder, _ in LANGS:
+        for old, new in MOVED.items():
+            found[folder + old] = url_of(folder, new)
+    old_en, new_en = OLD_EN
+    for page in ("index.html", "contact.html", *MOVED):
+        found[old_en + page] = url_of(new_en, MOVED.get(page, page))
+    return found
 
 
 def check_redirects() -> list[str]:
-    """The old English URLs still work: each /en/ page sends the reader to international/en/."""
-    old, new = OLD_EN
+    """The old URLs still work: each sends the reader straight to the page's new URL."""
     problems = []
-    for page in PAGES:
-        path = SITE / old / page
+    for old, new in redirects().items():
+        path = SITE / old
         if not path.is_file():
-            problems.append(f"missing redirect: _site/{old}{page}")
+            problems.append(f"missing redirect: _site/{old}")
             continue
-        text = path.read_text(encoding="utf-8")
-        target = url_of(new, page)
-        refresh = re.search(r'<meta http-equiv="refresh" content="0; url=([^"]+)"', text)
-        if not refresh or refresh.group(1) != target:
-            problems.append(f"{old}{page}: should redirect to {target}")
+        refresh = REFRESH.search(path.read_text(encoding="utf-8"))
+        if not refresh or refresh.group(1) != new:
+            problems.append(f"{old}: should redirect to {new}, was {refresh and refresh.group(1)}")
     return problems
 
 
@@ -341,16 +458,21 @@ def check_site() -> list[str]:
             if not path.is_file():
                 problems.append(f"missing page: _site/{folder}{page}")
                 continue
-            found, navs[page] = check_page(folder + page, path, page, lang)
+            found, navs[page] = check_page(folder + page, path, folder, page, lang)
             problems += found
         for page, nav in navs.items():
-            if "index.html" in navs and nav != navs["index.html"]:
-                problems.append(f"{folder}{page}: <nav> differs from {folder}index.html")
+            top = navs.get("index.html", {})
+            if nav.get("site-nav") != top.get("site-nav"):
+                problems.append(f"{folder}{page}: <nav class=site-nav> differs from {folder}index.html")
+            app = app_of(page)
+            first = navs.get(f"apps/{app}/index.html", {})
+            if app and nav.get("app-nav") != first.get("app-nav"):
+                problems.append(f"{folder}{page}: <nav class=app-nav> differs from {folder}apps/{app}/index.html")
     return problems + check_redirects() + check_lang_js()
 
 
 def check() -> list[str]:
-    return check_sources() + check_app_languages() + check_site()
+    return check_sources() + check_app_languages() + check_app_icons() + check_site()
 
 
 if __name__ == "__main__":

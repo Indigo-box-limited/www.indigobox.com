@@ -1,6 +1,7 @@
-# The navigation of every page. To add an item, add it here with its words in every language
-# (the codes of languages.yml).
-# href: the file name (the same in every language folder); footer: also show it in the footer
+# The site navigation of every page (the top of the header). To add an item, add it here with its
+# words in every language (the codes of languages.yml). The navigation inside an app's pages is
+# the app's nav in _data/apps.yml.
+# href: the path from the language's folder (the same in every language); footer: also show it in the footer
 - href: index.html
   ja: トップ
   en: Home
@@ -9,23 +10,14 @@
   es: Inicio
   pt: Início
   hi: होम
-- href: faq.html
-  ja: 使い方・FAQ
-  en: Help & FAQ
-  zh-CN: 帮助与常见问题
-  ko: 도움말 및 FAQ
-  es: Ayuda y preguntas frecuentes
-  pt: Ajuda e perguntas frequentes
-  hi: सहायता और FAQ
-- href: privacy.html
-  ja: プライバシー ポリシー
-  en: Privacy policy
-  zh-CN: 隐私政策
-  ko: 개인정보처리방침
-  es: Política de privacidad
-  pt: Política de privacidade
-  hi: गोपनीयता नीति
-  footer: true
+- href: apps/indigo-launcher/index.html
+  ja: Indigo Launcher
+  en: Indigo Launcher
+  zh-CN: Indigo Launcher
+  ko: Indigo Launcher
+  es: Indigo Launcher
+  pt: Indigo Launcher
+  hi: Indigo Launcher
 - href: contact.html
   ja: お問い合わせ
   en: Contact

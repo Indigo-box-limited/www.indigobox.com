@@ -1,26 +1,29 @@
 # www.indigobox.com
 
-Indigo Launcher の公開用のウェブサイト。GitHub Pages の Jekyll で、ヘッダー・ナビ・フッターなどの共通部分をレイアウトにまとめてビルドする。
+Indigo Box のウェブサイト。会社のトップページと、アプリごとのページ (今は Indigo Launcher) を載せる。GitHub Pages の Jekyll で、ヘッダー・ナビ・フッターなどの共通部分をレイアウトにまとめてビルドする。
 
 ## 構成
 
 | パス | 中身 |
 |---|---|
-| `index.html` | トップ・機能紹介と、無料版・Pro 版・APK 版の比較表 |
-| `faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・APK 版の手動更新と Play プロテクトの警告) |
-| `privacy.html` | プライバシー ポリシー |
-| `contact.html` | フィードバックとお問い合わせ |
-| `feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス)。`/feedback` で開ける |
-| `international/<言語>/` | 上の 5 ページの翻訳 (同じファイル名)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
-| `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・出力から外すファイル |
-| `_layouts/default.html` | すべてのページの `<head>` (title・description・CSS・全言語の hreflang と x-default)・ヘッダー・翻訳の注記・フッター |
-| `_includes/` | ナビ (`nav.html`) と言語の切り替え (`lang-switch.html`、全言語の一覧) |
+| `index.html` | トップ。Indigo Box の紹介と、各アプリ (アイコン・名前・一行の説明) へのリンク (`_includes/app-list.html`) |
+| `contact.html` | お問い合わせ (会社のもの。Indigo Launcher のフィードバックの送り方へのリンクも) |
+| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版の比較表 |
+| `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・APK 版の手動更新と Play プロテクトの警告) |
+| `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
+| `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
+| `international/<言語>/` | 上の 6 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
+| `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
+| `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・サイト名 (`Indigo Box`)・出力から外すファイル |
+| `_layouts/default.html` | すべてのページの `<head>` (title・description・CSS・全言語の hreflang と x-default)・ヘッダー (Indigo Box とサイトのナビ)・アプリのページのアプリのナビ・翻訳の注記・フッター |
+| `_includes/` | ページの位置 (`paths.html`: 言語のフォルダからのパス・トップへの相対パス・属するアプリ)・サイトのナビ (`nav.html`)・アプリのナビ (`app-nav.html`)・トップのアプリの一覧 (`app-list.html`)・言語の切り替え (`lang-switch.html`、全言語の一覧) |
 | `_data/languages.yml` | サイトの言語の一覧 (言語コード・フォルダ・言語の名前)。言語の切り替え・hreflang・`assets/lang.js` はここから作る |
-| `_data/nav.yml` | ナビの項目と、その全言語の文言。フッターにも出すものは `footer: true` |
-| `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・フッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
+| `_data/nav.yml` | サイトのナビ (トップ / 各アプリ / お問い合わせ) の項目と、その全言語の文言。フッターにも出すものは `footer: true` |
+| `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / プライバシー ポリシー / フィードバック) |
+| `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
-| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページの `lang`・`title`・hreflang・言語の切り替え・ナビ・翻訳の注記・内部リンク・連絡先・仮置きや Liquid の消し忘れ、古い `/en/` からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか |
+| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか |
 | `Gemfile` | 手元でビルドするための `github-pages` gem (GitHub Pages と同じ版の Jekyll とプラグイン) |
 
 ## ページの直し方
@@ -30,7 +33,10 @@ Indigo Launcher の公開用のウェブサイト。GitHub Pages の Jekyll で�
 - **本文を変えたら、全言語 (日本語と `international/` の 6 言語) を同じ変更で直す。** 日本語を原文として直し、ほかの言語はそれを訳す (AI による翻訳でよい)。一部の言語だけ古いままにしない
 - 機能名・設定名などの用語は、アプリのその言語の `strings.xml` (`values-ja`・`values`・`values-zh-rCN`・`values-ko`・`values-es`・`values-pt`・`values-hi`) の訳にそろえる
 - ナビの項目を足すときは `_data/nav.yml` に全言語の文言で 1 つ足すだけでよい (全ページのナビに出る)
-- ページを足すときは、ルートと `international/` の全言語に同じファイル名で作り、`scripts/check.py` の `PAGES` に足す
+- ページを足すときは、ルートと `international/` の全言語に同じパスで作り、`scripts/check.py` の `PAGES` (アプリのページなら `APP_PAGES`) に足す
+- アプリのページ (`apps/<アプリ>/`) の中のリンクは、同じアプリのページへはファイル名だけ (`faq.html#sideload-update`)、サイトのページへは `../../contact.html` のように書く。転送だけのページ (古い URL) へはリンクしない
+- アプリを足すときは、`_data/apps.yml` と `_data/nav.yml` に足し、全言語に `apps/<アプリ>/` のページを作り、アイコンを `assets/apps/` に置いて、`scripts/check.py` の `APPS`・`APP_ICONS` に足す
+- ページを移したら、古い URL を新しいページの front matter の `redirect_from` に書いて転送する (外から張られたリンクを切らないため)
 - 翻訳の注記 (AI による翻訳であること。プライバシー ポリシーでは日本語の原文が正であること) はレイアウトが出すので、本文には書かない
 
 ## 言語の足し方
@@ -40,7 +46,7 @@ Indigo Launcher の公開用のウェブサイト。GitHub Pages の Jekyll で�
 1. `_data/languages.yml` に言語コード (`lang`・hreflang に使う。例 `zh-CN`)・フォルダ (`international/<小文字のコード>/`)・その言語での名前を足す
 2. `_config.yml` の `defaults` に、そのフォルダの `lang` を足す
 3. `_data/i18n.yml` (共通部分の文言・翻訳の注記) と `_data/nav.yml` (ナビ) にその言語の文言を足す
-4. `international/<フォルダ>/` に 5 ページを訳して作る (front matter の `title` には「Indigo Launcher」を入れる)
+4. `international/<フォルダ>/` に 6 ページを訳して作る (front matter の `title` には、サイトのページは「Indigo Box」、アプリのページはアプリの名前を入れる)。`_data/apps.yml` の `tagline`・`nav` にもその言語の文言を足す
 5. `scripts/check.py` の `LANGS` に足し、ビルドして検査を通す (`assets/lang.js` の言語の一覧は `_data/languages.yml` から作られる)
 
 ## 言語の出し分け
@@ -51,7 +57,12 @@ GitHub Pages ではサーバーで `Accept-Language` を見られないので、
 - 言語の切り替えで選んだ言語は覚えておき、ブラウザーの言語より優先する (日本語を選んだ人はもう移さない)
 - サイトの中からトップに戻ったとき・クローラー・JavaScript が無効なときは移さない。各言語のページは hreflang (x-default はトップ) で見つけてもらう
 - 古い英語の URL (`/en/*.html`) は、`international/en/` の各ページの `redirect_from` で新しい URL へ転送する
+- アプリの下へ移したページの古い URL (`/faq.html`・`/privacy.html`・`/feedback.html` と各言語の同じもの) は、`apps/indigo-launcher/` の各ページの `redirect_from` で転送する。転送ではアンカー (`#sideload-update` など) は引き継がれないので、新しい URL を案内する
 - 連絡先のメールアドレスは `{{ site.contact_email }}` と書く (`_config.yml` で変える)。本文に `{{` `}}` や `{%` `%}` を文字として書くと Liquid として扱われるので注意する
+
+## アイコンの書き出し
+
+ランチャーのアイコン (隣の `flexible-launcher` の `res/drawable/ic_launcher_background.xml`・`ic_launcher_foreground.xml`) を変えたら、`python3 scripts/app_icon.py` で `assets/apps/indigo-launcher.svg` を書き出し直す。`scripts/check.py` はランチャーのアイコンと違うと失敗する。
 
 ## 手元でのビルドと検査
 
@@ -71,11 +82,11 @@ docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e BUNDLE_PATH=/site/vendor/bu
 python3 scripts/check.py
 ```
 
-トップの「入手する」は、配信を始めたら Google Play と APK の入手先に書き換える。
+Indigo Launcher のページの「入手する」は、配信を始めたら Google Play と APK の入手先に書き換える。
 
 ## プライバシー ポリシーの元
 
-`privacy.html` はアプリのリポジトリ (indigo-launcher) の `docs/play-store/privacy-policy.md` を HTML にしたもの。
+`apps/indigo-launcher/privacy.html` はアプリのリポジトリ (indigo-launcher) の `docs/play-store/privacy-policy.md` を HTML にしたもの。公開する URL は https://www.indigobox.co.nz/apps/indigo-launcher/privacy.html。
 アプリの権限や通信先が変わってそちらを直したら、このサイトの全言語のプライバシー ポリシーも合わせて直し、最終更新日を改める。正は日本語版で、翻訳のページにはその旨をレイアウトが書く。
 
 ## 公開
