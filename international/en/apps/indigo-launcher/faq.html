@@ -67,6 +67,10 @@ redirect_from:
       <p>Long-press the app on the home screen, dock, a panel or in the drawer, choose “Rename app” and type a new name. The new name appears on the home screen, dock and drawer, and the drawer sorts by it. Search finds the app by the new name or the original one. Clear the name to bring the original back. Renamed apps are kept in snapshots but are not included in themes.</p>
     </details>
     <details>
+      <summary>Can I put a page from a device in my home (such as Home Assistant) on the home screen?</summary>
+      <p>Yes. Place an HTML widget, choose “Open a URL” in the widget settings and enter the device’s address, such as <code>http://192.168.1.10:8123</code>. If you leave out <code>http://</code>, it opens with <code>https://</code>. Android 17 and later need the “Local network” permission, so tap “Allow” below the address. Android asks about “nearby devices”, but the app only opens the page you entered. Until you allow it, the widget shows a message instead of the page. If you use your own domain name for a device at home, the message may not appear. If the page does not show, allow the permission on the Permissions page in settings. <code>http://</code> pages do not appear when embedded with “Write HTML”.</p>
+    </details>
+    <details>
       <summary>How do I use my own image as an icon?</summary>
       <p>Long-press an app or shortcut, choose “Change icon” and tap “Choose image”. Pick “Crop to center” or “Fit whole image”, and the icon changes everywhere it is placed. It also works for folders and for shortcuts that go to a tab, workspace or screen, and takes priority over icon packs and generated icons. To go back, open the same menu and tap “Use the original icons again”. Changed icons are kept in snapshots but are not included in themes.</p>
     </details>
@@ -93,6 +97,7 @@ redirect_from:
           <tr><td>Accessibility</td><td>Locking the screen with a gesture and opening notifications or quick settings. It never reads the screen or what you type.</td></tr>
           <tr><td>All files access (APK edition)</td><td>Listing device files in the files screen. The Google Play edition uses only folders you pick.</td></tr>
           <tr><td>Notifications (Android 13 and later)</td><td>Showing the reminder notification to set up the live wallpaper.</td></tr>
+          <tr><td>Local network (Android 17 and later)</td><td>Opening pages of devices in your home (such as <code>192.168.x.x</code>) in the HTML widget. Not needed for pages on the internet.</td></tr>
           <tr><td>Set wallpaper</td><td>Setting a wallpaper you made, or a theme image, as the device wallpaper.</td></tr>
           <tr><td>Access hidden profiles</td><td>Showing the apps in your private space (Android 15 and later) in the drawer. Only the default home app gets it. You can make Indigo Launcher the default home app from the Permissions page in settings.</td></tr>
           <tr><td>Request app deletion</td><td>“Uninstall” in an app's long-press menu (the device asks you to confirm).</td></tr>

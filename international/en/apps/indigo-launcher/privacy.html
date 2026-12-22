@@ -28,6 +28,7 @@ redirect_from:
       <li>When you tap “Send feedback” in the settings, the app opens your email app with the address, subject and message filled in. The message holds the app version, how it was installed (Google Play or APK), whether Pro is unlocked, your device maker and model, the Android version and your device language. You decide whether to send it, and you can check and delete any of it first. The app never sends this information by itself.</li>
       <li>When you place an HTML widget, the page at the URL you enter, or whatever the HTML you write embeds, is opened with Android System WebView on your device. Those sites receive the same information as when you open them in a browser (such as your IP address, device and browser type, and the site’s own cookies).</li>
       <li>All of the app’s own communication is encrypted (HTTPS). However, if you enter an <code>http://</code> page in an HTML widget, communication with that page is not encrypted.</li>
+      <li>If you enter the page of a device in your home (on your local network) in an HTML widget, the app communicates directly with that device over the local network, only if you allow it (permission is needed on Android 17 and later). The app never searches your network for devices or collects information about them.</li>
     </ul>
     <h2>2. Information handled only on the device</h2>
     <p>The app reads the following information on your device only when you allow it, and uses it only for what the app shows. It is never sent outside the device.</p>
