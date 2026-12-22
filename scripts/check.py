@@ -9,7 +9,9 @@ unrendered Liquid is left. The top page links to every app with its icon, which 
 launcher's icon (exported by scripts/app_icon.py). Also checks the redirects from the old URLs
 (the pages that moved under apps/, and the old English /en/), the language picker script
 (assets/lang.js, tested with Node), that the sources use the layout, and that the site
-languages are the launcher's languages (its res/values-*/strings.xml).
+languages are the launcher's languages (its res/values-*/strings.xml). The places of the
+launcher's settings ("Appearance › Icons") must be real paths of the launcher's settings menu
+(its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
@@ -23,6 +25,7 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
@@ -59,6 +62,29 @@ ORIGINAL = "ja"
 OLD_EN = ("en/", "international/en/")
 # The launcher's resources (the sibling repository), to compare the languages with
 LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
+# The launcher's settings menu: categories → pages → items, with the string resource of each name
+LAUNCHER_MENU = LAUNCHER_RES.parent / "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
+# The places of the settings each app page must give, by the names in the launcher's menu
+SETTINGS_PATHS = {
+    "apps/indigo-launcher/index.html": ["ORIENTATION", "SEARCH_SOURCES", "AUTO_PLACE_NEW_APPS"],
+    "apps/indigo-launcher/faq.html": [
+        "IMPORTED_ICONS", "SNAPSHOTS", "BACKUP", "LIVE_WALLPAPER", "ORIENTATION", "HIDDEN_APPS",
+        "SEARCH_HIDDEN_APPS", "LOCK", "SEARCH_SOURCES", "FEEDBACK",
+    ],
+    "apps/indigo-launcher/privacy.html": ["SEARCH_SOURCES"],
+    "apps/indigo-launcher/feedback.html": ["SUPPORT"],
+}
+# Names of the old settings menu (the "Screens" and "Manage" pages, the "New apps" item)
+OLD_SETTINGS = {
+    "ja": ["スクリーン", "管理", "新しいアプリ"],
+    "en": ["Screens", "Manage", "New apps"],
+    "zh-CN": ["屏幕", "管理", "新应用"],
+    "ko": ["화면", "관리", "새 앱"],
+    "es": ["Pantallas", "Gestionar", "Apps nuevas"],
+    "pt": ["Telas", "Gerenciar", "Apps novos"],
+    "hi": ["स्क्रीन", "मैनेज करें", "नए ऐप"],
+}
+QUOTED = re.compile(r"[「“]([^「」“”]*)[」”]")
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
 # Files of the repository that must not be published
 NOT_PUBLISHED = ["README.md", "Gemfile", "Gemfile.lock", "scripts", "vendor"]
@@ -253,6 +279,53 @@ def check_app_icons(res: Path = LAUNCHER_RES) -> list[str]:
     if icon.is_file() and icon.read_text(encoding="utf-8") != app_icon.export(res):
         problems.append(f"{APP_ICONS['indigo-launcher']} differs from the launcher's icon; "
                         "export it again with scripts/app_icon.py")
+    return problems
+
+
+def settings_menu(kotlin: str) -> dict[str, list[str]]:
+    """The path of each entry of the launcher's settings menu, as string resource names."""
+    enums = dict(re.findall(r"^enum class (\w+)\((.*?)^}", kotlin, re.S | re.M))
+    title = r"^    ([A-Z_]+)\(\s*R\.string\.(\w+)"
+    categories = dict(re.findall(title, enums["SettingsCategory"], re.M))
+    pages = {name: [categories[category], text] for name, text, category in
+             re.findall(title + r",\s*SettingsCategory\.(\w+)", enums["SettingsPage"], re.M)}
+    items = {name: pages[page] + [text] for name, text, page in
+             re.findall(title + r",\s*SettingsPage\.(\w+)", enums["SettingsItem"], re.M)}
+    return pages | items
+
+
+def app_strings(res: Path, lang: str) -> dict[str, str]:
+    """The launcher's strings in a language of the site."""
+    folder = "values" if lang == "en" else "values-" + lang.replace("-", "-r")
+    root = ElementTree.parse(res / folder / "strings.xml").getroot()
+    return {item.get("name"): "".join(item.itertext()).replace("\\'", "'") for item in root.iter("string")}
+
+
+def check_settings_paths(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU) -> list[str]:
+    """The places of the settings in the pages are those of the launcher's settings menu."""
+    problems = []
+    entries = settings_menu(menu.read_text(encoding="utf-8")) if menu.is_file() else {}
+    for folder, lang in LANGS:
+        strings = app_strings(res, lang) if entries else {}
+        paths = {name: " › ".join(strings[key] for key in keys) for name, keys in entries.items()}
+        for page in PAGES:
+            path = ROOT / folder / page
+            if not path.is_file():
+                continue  # check_sources() reports it
+            quoted = QUOTED.findall(path.read_text(encoding="utf-8"))
+            for old in OLD_SETTINGS[lang]:
+                if old in quoted:
+                    problems.append(f"{folder}{page}: old settings name {old!r}")
+            if not entries:
+                continue  # the launcher is not checked out next to the site; nothing to compare
+            for words in quoted:
+                if " › " in words and words not in paths.values():
+                    problems.append(f"{folder}{page}: {words!r} is not in the launcher's settings menu")
+            for name in SETTINGS_PATHS.get(page, []):
+                if paths[name] not in quoted:
+                    problems.append(f"{folder}{page}: should give the settings path {paths[name]!r}")
+            if page.endswith("/faq.html") and strings["settings_search_hint"] not in quoted:
+                problems.append(f"{folder}{page}: should tell about {strings['settings_search_hint']!r}")
     return problems
 
 
@@ -472,7 +545,7 @@ def check_site() -> list[str]:
 
 
 def check() -> list[str]:
-    return check_sources() + check_app_languages() + check_app_icons() + check_site()
+    return check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_site()
 
 
 if __name__ == "__main__":
