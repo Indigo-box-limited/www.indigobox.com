@@ -286,15 +286,12 @@ def settings_menu(kotlin: str) -> dict[str, list[str]]:
     """The path of each entry of the launcher's settings menu, as string resource names."""
     enums = dict(re.findall(r"^enum class (\w+)\((.*?)^}", kotlin, re.S | re.M))
     title = r"^    ([A-Z_]+)\(\s*R\.string\.(\w+)"
-    paths = {}
     categories = dict(re.findall(title, enums["SettingsCategory"], re.M))
     pages = {name: [categories[category], text] for name, text, category in
              re.findall(title + r",\s*SettingsCategory\.(\w+)", enums["SettingsPage"], re.M)}
     items = {name: pages[page] + [text] for name, text, page in
              re.findall(title + r",\s*SettingsPage\.(\w+)", enums["SettingsItem"], re.M)}
-    paths.update(pages)
-    paths.update(items)
-    return paths
+    return pages | items
 
 
 def app_strings(res: Path, lang: str) -> dict[str, str]:
