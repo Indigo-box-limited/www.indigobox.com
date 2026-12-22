@@ -65,6 +65,10 @@ redirect_from: /international/es/faq.html
       <p>Mantén pulsada la app en la pantalla de inicio, el dock, un panel o el cajón, elige “Cambiar nombre de la app” y escribe un nombre nuevo. El nombre nuevo aparece en la pantalla de inicio, el dock y el cajón, y el cajón ordena por él. La búsqueda encuentra la app por el nombre nuevo o el original. Borra el nombre para recuperar el original. Las apps renombradas se guardan en las instantáneas, pero no se incluyen en los temas.</p>
     </details>
     <details>
+      <summary>¿Puedo poner en la pantalla de inicio la página de un dispositivo de mi casa (como Home Assistant)?</summary>
+      <p>Sí. Coloca un widget HTML, elige “Abrir una URL” en los ajustes del widget e introduce la dirección del dispositivo, por ejemplo <code>http://192.168.1.10:8123</code>. Si omites <code>http://</code>, se abre con <code>https://</code>. Android 17 y posterior necesitan el permiso “Red local”, así que toca “Permitir” debajo de la dirección. Android pregunta por los “dispositivos cercanos”, pero la app solo abre la página que introduces. Hasta que lo permitas, el widget muestra un mensaje en lugar de la página. Si usas tu propio nombre de dominio para un dispositivo de casa, es posible que el mensaje no aparezca. Si la página no se muestra, permítelo en la página de permisos de los ajustes. Las páginas <code>http://</code> no aparecen cuando se insertan con “Escribir HTML”.</p>
+    </details>
+    <details>
       <summary>¿Cómo uso mi propia imagen como icono?</summary>
       <p>Mantén pulsada una app o un acceso directo, elige “Cambiar icono” y toca “Elegir imagen”. Escoge “Recortar al centro” o “Ajustar imagen completa” y el icono cambia en todos los lugares donde está. También funciona con las carpetas y con los accesos directos a una pestaña, un espacio de trabajo o una pantalla, y tiene prioridad sobre los paquetes de iconos y los iconos generados. Para volver atrás, abre el mismo menú y toca “Volver a usar los iconos originales”. Los iconos cambiados se guardan en las instantáneas, pero no se incluyen en los temas.</p>
     </details>
@@ -91,6 +95,7 @@ redirect_from: /international/es/faq.html
           <tr><td>Accesibilidad</td><td>Bloquear la pantalla con un gesto y abrir las notificaciones o los ajustes rápidos. Nunca lee la pantalla ni lo que escribes.</td></tr>
           <tr><td>Acceso a todos los archivos (edición APK)</td><td>Listar los archivos del dispositivo en la pantalla de archivos. La edición de Google Play solo usa las carpetas que eliges.</td></tr>
           <tr><td>Notificaciones (Android 13 y posterior)</td><td>Mostrar la notificación que recuerda configurar el fondo animado.</td></tr>
+          <tr><td>Red local (Android 17 y posterior)</td><td>Abrir en el widget HTML páginas de dispositivos de tu casa (como <code>192.168.x.x</code>). No hace falta para las páginas de internet.</td></tr>
           <tr><td>Establecer fondo de pantalla</td><td>Poner como fondo del dispositivo un fondo que hayas hecho o una imagen de un tema.</td></tr>
           <tr><td>Acceso a perfiles ocultos</td><td>Mostrar en el cajón las apps de tu espacio privado (Android 15 y posterior). Solo la app de inicio predeterminada lo obtiene. Puedes hacer de Indigo Launcher la aplicación de inicio predeterminada desde la página Permisos de los ajustes.</td></tr>
           <tr><td>Solicitar la eliminación de apps</td><td>“Desinstalar” en el menú de pulsación larga de una app (el dispositivo te pide confirmarlo).</td></tr>
