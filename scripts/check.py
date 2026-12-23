@@ -12,6 +12,8 @@ launcher's icon (exported by scripts/app_icon.py). Also checks the redirects fro
 languages are the launcher's languages (its res/values-*/strings.xml). The places of the
 launcher's settings ("Appearance › Icons") must be real paths of the launcher's settings menu
 (its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
+The APK edition is only for the project's supporters: the app pages must say so wherever they
+tell about getting it, and call it support, not a donation.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
@@ -84,6 +86,19 @@ OLD_SETTINGS = {
     "pt": ["Telas", "Gerenciar", "Apps novos"],
     "hi": ["स्क्रीन", "मैनेज करें", "नए ऐप"],
 }
+# The APK edition is only for the people who support the project regularly. In each language:
+# (the word for supporters, "in preparation", the words for a donation, which must not be used)
+SUPPORT_WORDS = {
+    "ja": ("支援", "準備中", "寄付|寄附|募金"),
+    "en": ("supporter", "in preparation", r"\bdonat"),
+    "zh-CN": ("支持者", "准备中", "捐"),
+    "ko": ("후원", "준비 중", "기부"),
+    "es": ("apoya", "en preparación", r"\bdona(?:r|ción|ciones|tivos?|ntes?)\b"),
+    "pt": ("apoia", "em preparação", r"\bdoa(?:r|ção|ções|dor|dores)\b"),
+    "hi": ("समर्थक", "तैयारी", r"(?<!\S)(?:दान|चंदा)(?!\S)"),
+}
+# The questions about the APK edition in the FAQ (id of each <details>)
+APK_QUESTIONS = ["sideload-support", "sideload-end", "sideload-update", "sideload-protect", "sideload-both"]
 QUOTED = re.compile(r"[「“]([^「」“”]*)[」”]")
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
 # Files of the repository that must not be published
@@ -329,6 +344,44 @@ def check_settings_paths(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU) -
     return problems
 
 
+def plain(html: str) -> str:
+    """The text of a piece of HTML, without its tags."""
+    return re.sub(r"<[^>]+>", "", html)
+
+
+def check_apk_supporters() -> list[str]:
+    """The app pages offer the APK edition only to the project's supporters."""
+    problems = []
+    for folder, lang in LANGS:
+        supporters, preparing, donation = SUPPORT_WORDS[lang]
+        index, faq = (f"{folder}apps/indigo-launcher/{page}" for page in ("index.html", "faq.html"))
+        texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in (index, faq) if (ROOT / name).is_file()}
+        for name, text in texts.items():
+            if found := re.search(donation, plain(text), re.I):
+                problems.append(f"{name}: says {found.group(0)!r}; the APK edition is for support, not a donation")
+        if index in texts:
+            parts = re.findall(r"<(?:p|h2|th)\b[^>]*>(.*?)</(?:p|h2|th)>", texts[index], re.S)
+            for part in map(plain, parts):
+                if "APK" in part and supporters not in part.lower():
+                    problems.append(f"{index}: should say the APK is for supporters ({supporters!r}): {part!r}")
+            if 'href="faq.html#sideload-support"' not in texts[index]:
+                problems.append(f"{index}: should link to faq.html#sideload-support (how to get the APK)")
+        if faq in texts:
+            heading = re.search(r'<h2 id="sideload">(.*?)</h2>', texts[faq])
+            if not heading or supporters not in heading.group(1).lower():
+                problems.append(f"{faq}: the heading of the APK edition should name supporters ({supporters!r})")
+            for question in APK_QUESTIONS:
+                part = re.search(rf'<details id="{question}">(.*?)</details>', texts[faq], re.S)
+                answer = part and re.search(r"<p>.*</p>", part.group(1), re.S)
+                if not answer:
+                    problems.append(f"{faq}: no question about the APK edition with id={question!r}")
+                elif supporters not in plain(answer.group(0)).lower():
+                    problems.append(f"{faq}: #{question} should name supporters ({supporters!r})")
+                elif question == "sideload-support" and preparing not in plain(answer.group(0)).lower():
+                    problems.append(f"{faq}: #{question} should say it is {preparing!r} (no support page yet)")
+    return problems
+
+
 def in_folder(base: Path, path: Path) -> str:
     """The path of a built file from a language's folder (to compare links across subfolders)."""
     try:
@@ -545,7 +598,7 @@ def check_site() -> list[str]:
 
 
 def check() -> list[str]:
-    return check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_site()
+    return check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters() + check_site()
 
 
 if __name__ == "__main__":
