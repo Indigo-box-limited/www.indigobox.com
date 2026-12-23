@@ -1,0 +1,8 @@
+{%- comment %}
+A screenshot of an app in the page's language (_data/screenshots.yml).
+name: the screenshot; app: the app's slug (indigo-launcher if left out); eager: load it with the page (the first image)
+{% endcomment -%}
+{%- include paths.html -%}
+{%- assign slug = include.app | default: "indigo-launcher" -%}
+{%- assign shot = site.data.screenshots[slug][include.name] -%}
+<img class="shot" src="{{ root }}assets/screenshots/{{ slug }}/{{ page.lang | downcase }}/{{ include.name }}.webp" alt="{{ shot[page.lang] }}" width="{{ shot.width }}" height="{{ shot.height }}"{% unless include.eager %} loading="lazy"{% endunless %}>

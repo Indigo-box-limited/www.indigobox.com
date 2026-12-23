@@ -8,22 +8,24 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 |---|---|
 | `index.html` | トップ。Indigo Box の紹介と、各アプリ (アイコン・名前・一行の説明) へのリンク (`_includes/app-list.html`) |
 | `contact.html` | お問い合わせ (会社のもの。Indigo Launcher のフィードバックの送り方へのリンクも) |
-| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版の比較表 |
-| `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・APK 版の手動更新と Play プロテクトの警告) |
+| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版 (月額か買い切り)・APK 版 (支援者向け) の比較表 |
+| `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・支援者向けの APK 版の入手・支援をやめたあと・手動更新と Play プロテクトの警告) |
 | `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
 | `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
 | `international/<言語>/` | 上の 6 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
 | `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
+| `assets/screenshots/<アプリ>/<言語>/` | アプリのスクリーンショット (WebP)。`scripts/screenshots.py` で全言語を撮る (下の「スクリーンショットの撮り方」) |
 | `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・サイト名 (`Indigo Box`)・出力から外すファイル |
 | `_layouts/default.html` | すべてのページの `<head>` (title・description・CSS・全言語の hreflang と x-default)・ヘッダー (Indigo Box とサイトのナビ)・アプリのページのアプリのナビ・翻訳の注記・フッター |
-| `_includes/` | ページの位置 (`paths.html`: 言語のフォルダからのパス・トップへの相対パス・属するアプリ)・サイトのナビ (`nav.html`)・アプリのナビ (`app-nav.html`)・トップのアプリの一覧 (`app-list.html`)・言語の切り替え (`lang-switch.html`、全言語の一覧) |
+| `_includes/` | ページの位置 (`paths.html`: 言語のフォルダからのパス・トップへの相対パス・属するアプリ)・サイトのナビ (`nav.html`)・アプリのナビ (`app-nav.html`)・トップのアプリの一覧 (`app-list.html`)・言語の切り替え (`lang-switch.html`、全言語の一覧)・スクリーンショット (`screenshot.html`: ページの言語の画像と代替テキスト) |
 | `_data/languages.yml` | サイトの言語の一覧 (言語コード・フォルダ・言語の名前)。言語の切り替え・hreflang・`assets/lang.js` はここから作る |
 | `_data/nav.yml` | サイトのナビ (トップ / 各アプリ / お問い合わせ) の項目と、その全言語の文言。フッターにも出すものは `footer: true` |
 | `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / プライバシー ポリシー / フィードバック) |
+| `_data/screenshots.yml` | スクリーンショットの大きさと、全言語の代替テキスト |
 | `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
-| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか |
+| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、スクリーンショット (ページの言語の画像か・代替テキスト・大きさ・重さ)、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか、APK 版を支援者向けと書いているか |
 | `Gemfile` | 手元でビルドするための `github-pages` gem (GitHub Pages と同じ版の Jekyll とプラグイン) |
 
 ## ページの直し方
@@ -65,6 +67,20 @@ GitHub Pages ではサーバーで `Accept-Language` を見られないので、
 
 ランチャーのアイコン (隣の `flexible-launcher` の `res/drawable/ic_launcher_background.xml`・`ic_launcher_foreground.xml`) を変えたら、`python3 scripts/app_icon.py` で `assets/apps/indigo-launcher.svg` を書き出し直す。`scripts/check.py` はランチャーのアイコンと違うと失敗する。
 
+## スクリーンショットの撮り方
+
+見た目が変わったら、`scripts/screenshots.py` で全言語を撮り直す。デモ用のホーム (タブ・ワークスペース・ウィジェット) をランチャーのスナップショットとして作り、アプリで戻してから各画面を撮って WebP で保存する。まっさらなエミュレーターだけを写すので、アカウント・連絡先・予定・通知は入らない。
+
+```sh
+# root になれる (google_apis の) エミュレーターに、最新の develop の store 版のデバッグ APK を入れておく。Pillow が要る
+adb -s emulator-5554 install -r ../flexible-launcher/app/build/outputs/apk/store/debug/app-store-debug.apk
+python3 scripts/screenshots.py emulator-5554          # 全言語 (ja en のように続けて書くと、その言語だけ)
+```
+
+- 本文には `{% include screenshot.html name="home" %}` と書く (ページの最初の画像だけ `eager=true` を付け、ほかは遅延読み込みにする)
+- 画像を足すときは、`scripts/screenshots.py` の `capture`・`_data/screenshots.yml` (全言語の代替テキスト)・`scripts/check.py` の `SCREENSHOTS` に足す
+- 撮ったら、個人の情報が写っていないことを目で確かめる
+
 ## 手元でのビルドと検査
 
 Ruby と Bundler があれば:
@@ -83,7 +99,9 @@ docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e BUNDLE_PATH=/site/vendor/bu
 python3 scripts/check.py
 ```
 
-Indigo Launcher のページの「入手する」は、配信を始めたら Google Play と APK の入手先に書き換える。
+Indigo Launcher のページの「入手する」は、配信を始めたら Google Play の入手先に書き換える。
+
+APK 版は、プロジェクトを定期的に支援してくれる人だけに配る (一般には配らない)。だれでも入手できると読める説明を書かず、APK の入手先も載せない。見返りがあるので「寄付」ではなく「支援」と書く。支援のページは今は「準備中」とし、配布のサービスが決まったら「入手する」と FAQ の「APK 版を入手するには」(`#sideload-support`) に全言語でリンクを入れ、`scripts/check.py` の `check_apk_supporters` から「準備中」の検査を外す。
 
 ## プライバシー ポリシーの元
 
