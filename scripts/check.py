@@ -16,7 +16,8 @@ launcher's settings ("Appearance › Icons") must be real paths of the launcher'
 (its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
 The APK edition is only for the project's supporters: the app pages must say so wherever they
 tell about getting it, and call it support, not a donation.
-The file the launcher reads to find a new version (updates.json) must be readable by it.
+The file the launcher reads to find a new version and the safety warnings (updates.json) must be
+readable by it (scripts/alerts.py checks the warnings), and every warning explained in safety.html.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
@@ -32,12 +33,14 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
 
+import alerts
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 SITE_URL = "https://www.indigobox.co.nz"
 # The apps that have pages under apps/<slug>/ (the same as _data/apps.yml)
 APPS = ["indigo-launcher"]
-APP_PAGES = ["index.html", "faq.html", "changes.html", "privacy.html", "feedback.html"]
+APP_PAGES = ["index.html", "faq.html", "changes.html", "safety.html", "privacy.html", "feedback.html"]
 # The pages of the site itself (Indigo Box); their titles name Indigo Box
 SITE_PAGES = ["index.html", "contact.html"]
 # Every page of a language, by its path from the language's folder
@@ -52,6 +55,8 @@ MOVED = {page: f"apps/indigo-launcher/{page}" for page in ("faq.html", "privacy.
 PRIVACY = "apps/indigo-launcher/privacy.html"
 # The file the APK edition of the launcher reads to find a new version (its SiteUpdates.kt)
 UPDATES = "apps/indigo-launcher/updates.json"
+# The page that explains the safety warnings; the launcher opens it at #<id of the alert>
+SAFETY = "apps/indigo-launcher/safety.html"
 # Where the launcher opens the page to get the new APK: an id in the page of every language
 GET_PAGE, GET_ID = "apps/indigo-launcher/index.html", "get"
 # The icon of each app on the top page, and the launcher's icon it is exported from
@@ -83,6 +88,8 @@ OLD_EN = ("en/", "international/en/")
 LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
 # The launcher's settings menu: categories → pages → items, with the string resource of each name
 LAUNCHER_MENU = LAUNCHER_RES.parent / "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
+# The launcher's code that reads the safety warnings
+LAUNCHER_SAFETY = LAUNCHER_MENU.parent / "SafetyWarnings.kt"
 # The places of the settings each app page must give, by the names in the launcher's menu
 SETTINGS_PATHS = {
     "apps/indigo-launcher/index.html": ["ORIENTATION", "SEARCH_SOURCES", "AUTO_PLACE_NEW_APPS"],
@@ -90,6 +97,7 @@ SETTINGS_PATHS = {
         "IMPORTED_ICONS", "SNAPSHOTS", "BACKUP", "LIVE_WALLPAPER", "ORIENTATION", "HIDDEN_APPS",
         "SEARCH_HIDDEN_APPS", "LOCK", "SEARCH_SOURCES", "FEEDBACK", "UPDATES",
     ],
+    "apps/indigo-launcher/safety.html": ["UPDATES"],
     "apps/indigo-launcher/privacy.html": ["SEARCH_SOURCES", "UPDATES"],
     "apps/indigo-launcher/feedback.html": ["SUPPORT"],
 }
@@ -691,6 +699,13 @@ def check_updates(text: str) -> list[str]:
         page.feed((SITE / folder / GET_PAGE).read_text(encoding="utf-8"))
         if GET_ID not in page.ids:
             problems.append(f"{folder}{GET_PAGE}: no id={GET_ID!r} (the launcher opens it to get the new APK)")
+    pages = {lang.lower(): alerts.explained((SITE / folder / SAFETY).read_text(encoding="utf-8"))
+             for folder, lang in LANGS if (SITE / folder / SAFETY).is_file()}
+    problems += [f"{UPDATES}: {problem}" for problem in alerts.check_alerts(file, [lang.lower() for _, lang in LANGS], pages)]
+    if LAUNCHER_SAFETY.is_file():
+        launcher = alerts.launcher_destinations(LAUNCHER_SAFETY.read_text(encoding="utf-8"))
+        if launcher != alerts.DESTINATIONS:
+            problems.append(f"scripts/alerts.py: DESTINATIONS should be those of the launcher {launcher}")
     return problems
 
 
