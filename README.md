@@ -10,16 +10,18 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `contact.html` | お問い合わせ (会社のもの。Indigo Launcher のフィードバックの送り方へのリンクも) |
 | `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版の比較表 |
 | `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・APK 版の手動更新と Play プロテクトの警告) |
+| `apps/indigo-launcher/changes.html` | 版ごとの変更点。アプリの「変更点を見る」と更新後の通知から開く |
+| `apps/indigo-launcher/updates.json` | APK 版が新しい版を確かめるために読むファイル (下の「新しい版を出すとき」) |
 | `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
 | `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
-| `international/<言語>/` | 上の 6 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
+| `international/<言語>/` | 上の 7 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
 | `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
 | `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・サイト名 (`Indigo Box`)・出力から外すファイル |
 | `_layouts/default.html` | すべてのページの `<head>` (title・description・CSS・全言語の hreflang と x-default)・ヘッダー (Indigo Box とサイトのナビ)・アプリのページのアプリのナビ・翻訳の注記・フッター |
 | `_includes/` | ページの位置 (`paths.html`: 言語のフォルダからのパス・トップへの相対パス・属するアプリ)・サイトのナビ (`nav.html`)・アプリのナビ (`app-nav.html`)・トップのアプリの一覧 (`app-list.html`)・言語の切り替え (`lang-switch.html`、全言語の一覧) |
 | `_data/languages.yml` | サイトの言語の一覧 (言語コード・フォルダ・言語の名前)。言語の切り替え・hreflang・`assets/lang.js` はここから作る |
 | `_data/nav.yml` | サイトのナビ (トップ / 各アプリ / お問い合わせ) の項目と、その全言語の文言。フッターにも出すものは `footer: true` |
-| `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / プライバシー ポリシー / フィードバック) |
+| `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / 変更点 / プライバシー ポリシー / フィードバック) |
 | `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
@@ -47,7 +49,7 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 1. `_data/languages.yml` に言語コード (`lang`・hreflang に使う。例 `zh-CN`)・フォルダ (`international/<小文字のコード>/`)・その言語での名前を足す
 2. `_config.yml` の `defaults` に、そのフォルダの `lang` を足す
 3. `_data/i18n.yml` (共通部分の文言・翻訳の注記) と `_data/nav.yml` (ナビ) にその言語の文言を足す
-4. `international/<フォルダ>/` に 6 ページを訳して作る (front matter の `title` には、サイトのページは「Indigo Box」、アプリのページはアプリの名前を入れる)。`_data/apps.yml` の `tagline`・`nav` にもその言語の文言を足す
+4. `international/<フォルダ>/` に 7 ページを訳して作る (front matter の `title` には、サイトのページは「Indigo Box」、アプリのページはアプリの名前を入れる)。`_data/apps.yml` の `tagline`・`nav` にもその言語の文言を足す
 5. `scripts/check.py` の `LANGS` に足し、ビルドして検査を通す (`assets/lang.js` の言語の一覧は `_data/languages.yml` から作られる)
 
 ## 言語の出し分け
@@ -84,6 +86,21 @@ python3 scripts/check.py
 ```
 
 Indigo Launcher のページの「入手する」は、配信を始めたら Google Play と APK の入手先に書き換える。
+
+## 新しい版を出すとき
+
+1. `apps/indigo-launcher/changes.html` の一番上に、その版の変更点を全言語で書く
+2. **APK 版の配布が始まってから** `apps/indigo-launcher/updates.json` の `versionCode`・`versionName` を、配った APK と同じ値にする。先に変えると、まだ入手できない版を知らせてしまう
+
+`updates.json` は APK 版のアプリが 1 日 1 回ほど読み、`versionCode` が端末の版より大きければ知らせる。Google Play 版は Google Play に確かめるので、このファイルは読まない。
+
+| キー | 中身 |
+|---|---|
+| `format` | ファイルの形式。`1` のまま変えない (配った版のアプリは `1` しか読まない)。情報を足すときは新しいキーを足す (知らないキーは無視される) |
+| `apk.versionCode`・`apk.versionName` | 配っている最新の APK の版 (アプリの `app/build.gradle.kts` の値。`-sideload` は付けない) |
+| `apk.changes` | 変更点のページ。言語のフォルダからのパスで書く (アプリが、その言語のフォルダを付けて開く) |
+
+アプリは「入手する」の場所 (`index.html` の `id="get"`) を開くので、この id を消さない。
 
 ## プライバシー ポリシーの元
 

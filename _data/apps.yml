@@ -32,6 +32,14 @@
       es: Ayuda y preguntas frecuentes
       pt: Ajuda e perguntas frequentes
       hi: सहायता और FAQ
+    - href: changes.html
+      ja: 変更点
+      en: "What's new"
+      zh-CN: 更新内容
+      ko: 변경 사항
+      es: Novedades
+      pt: Novidades
+      hi: नया क्या है
     - href: privacy.html
       ja: プライバシー ポリシー
       en: Privacy policy

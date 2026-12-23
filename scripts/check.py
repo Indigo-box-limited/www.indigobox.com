@@ -11,7 +11,8 @@ launcher's icon (exported by scripts/app_icon.py). Also checks the redirects fro
 (assets/lang.js, tested with Node), that the sources use the layout, and that the site
 languages are the launcher's languages (its res/values-*/strings.xml). The places of the
 launcher's settings ("Appearance › Icons") must be real paths of the launcher's settings menu
-(its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
+(its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left. The file the
+launcher reads to find a new version (updates.json) must be readable by it.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
@@ -32,7 +33,7 @@ SITE = ROOT / "_site"
 SITE_URL = "https://www.indigobox.co.nz"
 # The apps that have pages under apps/<slug>/ (the same as _data/apps.yml)
 APPS = ["indigo-launcher"]
-APP_PAGES = ["index.html", "faq.html", "privacy.html", "feedback.html"]
+APP_PAGES = ["index.html", "faq.html", "changes.html", "privacy.html", "feedback.html"]
 # The pages of the site itself (Indigo Box); their titles name Indigo Box
 SITE_PAGES = ["index.html", "contact.html"]
 # Every page of a language, by its path from the language's folder
@@ -45,6 +46,10 @@ SITE_NAV = ["index.html"] + [f"apps/{app}/index.html" for app in APPS] + ["conta
 MOVED = {page: f"apps/indigo-launcher/{page}" for page in ("faq.html", "privacy.html", "feedback.html")}
 # The original privacy policy, which the translated ones link to
 PRIVACY = "apps/indigo-launcher/privacy.html"
+# The file the APK edition of the launcher reads to find a new version (its SiteUpdates.kt)
+UPDATES = "apps/indigo-launcher/updates.json"
+# Where the launcher opens the page to get the new APK: an id in the page of every language
+GET_PAGE, GET_ID = "apps/indigo-launcher/index.html", "get"
 # The icon of each app on the top page, and the launcher's icon it is exported from
 APP_ICONS = {"indigo-launcher": "assets/apps/indigo-launcher.svg"}
 # (folder, lang) of every language. Japanese is the original at the top; the others are translations.
@@ -69,9 +74,9 @@ SETTINGS_PATHS = {
     "apps/indigo-launcher/index.html": ["ORIENTATION", "SEARCH_SOURCES", "AUTO_PLACE_NEW_APPS"],
     "apps/indigo-launcher/faq.html": [
         "IMPORTED_ICONS", "SNAPSHOTS", "BACKUP", "LIVE_WALLPAPER", "ORIENTATION", "HIDDEN_APPS",
-        "SEARCH_HIDDEN_APPS", "LOCK", "SEARCH_SOURCES", "FEEDBACK",
+        "SEARCH_HIDDEN_APPS", "LOCK", "SEARCH_SOURCES", "FEEDBACK", "UPDATES",
     ],
-    "apps/indigo-launcher/privacy.html": ["SEARCH_SOURCES"],
+    "apps/indigo-launcher/privacy.html": ["SEARCH_SOURCES", "UPDATES"],
     "apps/indigo-launcher/feedback.html": ["SUPPORT"],
 }
 # Names of the old settings menu (the "Screens" and "Manage" pages, the "New apps" item)
@@ -515,6 +520,31 @@ def check_lang_js() -> list[str]:
     return problems
 
 
+def check_updates(text: str) -> list[str]:
+    """updates.json is what the launcher can read: a broken file means nobody hears of a new version."""
+    try:
+        file = json.loads(text)
+        apk = file["apk"]
+        code, name, changes = apk["versionCode"], apk["versionName"], apk["changes"]
+    except (ValueError, KeyError, TypeError) as error:
+        return [f"{UPDATES}: cannot be read ({error!r})"]
+    problems = []
+    if file.get("format") != 1:
+        problems.append(f"{UPDATES}: format should stay 1 (released launchers read only that; add new keys instead)")
+    if type(code) is not int or code < 1:
+        problems.append(f"{UPDATES}: versionCode should be a positive integer, was {code!r}")
+    if not isinstance(name, str) or not re.fullmatch(r"[0-9A-Za-z.+-]{1,30}", name):
+        problems.append(f"{UPDATES}: bad versionName {name!r}")
+    for folder, _ in LANGS:
+        if changes not in PAGES or not (SITE / folder / changes).is_file():
+            problems.append(f"{UPDATES}: changes should be a page of every language, no {folder}{changes}")
+        page = Page()
+        page.feed((SITE / folder / GET_PAGE).read_text(encoding="utf-8"))
+        if GET_ID not in page.ids:
+            problems.append(f"{folder}{GET_PAGE}: no id={GET_ID!r} (the launcher opens it to get the new APK)")
+    return problems
+
+
 def check_site() -> list[str]:
     if not SITE.is_dir():
         return ["no _site/: build first with `bundle exec jekyll build`"]
@@ -541,6 +571,10 @@ def check_site() -> list[str]:
             first = navs.get(f"apps/{app}/index.html", {})
             if app and nav.get("app-nav") != first.get("app-nav"):
                 problems.append(f"{folder}{page}: <nav class=app-nav> differs from {folder}apps/{app}/index.html")
+    if (SITE / UPDATES).is_file():
+        problems += check_updates((SITE / UPDATES).read_text(encoding="utf-8"))
+    else:
+        problems.append(f"missing _site/{UPDATES}")
     return problems + check_redirects() + check_lang_js()
 
 
