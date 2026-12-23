@@ -31,7 +31,7 @@ indigo-launcher:
     ko: 작업공간 관리 화면. 홈, 업무, 주말 작업공간이 미리보기로 나열되어 있다
     es: El gestor de espacios de trabajo, con vistas previas de los espacios Inicio, Trabajo y Finde
     pt: O gerenciador de espaços de trabalho, com prévias dos espaços Início, Trabalho e Folga
-    hi: वर्कस्पेस मैनेजर, जिसमें होम, काम और छुट्टी वर्कस्पेस के प्रीव्यू हैं
+    hi: वर्कस्पेस प्रबंधन, जिसमें होम, काम और छुट्टी वर्कस्पेस के प्रीव्यू हैं
   widgets:
     width: 540
     height: 1200
@@ -40,7 +40,7 @@ indigo-launcher:
     zh-CN: 排列着日历、一周天气、设备资源和模拟时钟小部件的屏幕
     ko: 캘린더, 주간 날씨, 기기 리소스, 아날로그 시계 위젯을 배치한 화면
     es: Una pantalla con widgets de calendario, tiempo semanal, recursos del dispositivo y reloj analógico
-    pt: Uma tela com widgets de calendário, previsão da semana, recursos do aparelho e relógio analógico
+    pt: Uma tela com widgets de calendário, previsão da semana, recursos do dispositivo e relógio analógico
     hi: कैलेंडर, हफ़्ते का मौसम, डिवाइस के संसाधन और एनालॉग घड़ी के विजेट वाली स्क्रीन
   theme:
     width: 540
