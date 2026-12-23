@@ -98,6 +98,11 @@ OLD_SETTINGS = {
     "pt": ["Telas", "Gerenciar", "Apps novos"],
     "hi": ["स्क्रीन", "मैनेज करें", "नए ऐप"],
 }
+# Words the launcher does not use in its strings.xml, and the launcher's word for each
+OFF_TERMS = {
+    "pt": {"aparelho": "dispositivo"},
+    "hi": {"वर्कस्पेस मैनेजर": "वर्कस्पेस प्रबंधन"},
+}
 # The APK edition is only for the people who support the project regularly. In each language:
 # (the word for supporters, "in preparation", the words for a donation, which must not be used)
 SUPPORT_WORDS = {
@@ -420,6 +425,21 @@ def check_screenshots(site: Path = SITE) -> list[str]:
     return problems
 
 
+def check_terms(site: Path = SITE) -> list[str]:
+    """The built pages, with their alt texts, use the launcher's words."""
+    problems = []
+    for folder, lang in LANGS:
+        for page in PAGES:
+            path = site / folder / page
+            if not path.is_file():
+                continue  # check_site() reports it
+            text = path.read_text(encoding="utf-8").lower()
+            for word, term in OFF_TERMS.get(lang, {}).items():
+                if word in text:
+                    problems.append(f"{folder}{page}: {word!r} should be {term!r}, as in the launcher")
+    return problems
+
+
 def plain(html: str) -> str:
     """The text of a piece of HTML, without its tags."""
     return re.sub(r"<[^>]+>", "", html)
@@ -675,7 +695,7 @@ def check_site() -> list[str]:
 
 def check() -> list[str]:
     return (check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
-            + check_site() + check_screenshots())
+            + check_site() + check_screenshots() + check_terms())
 
 
 if __name__ == "__main__":
