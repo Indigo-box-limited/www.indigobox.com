@@ -152,10 +152,11 @@ class Device:
         """Swipes until the words are on the screen (or gone); a busy emulator misses some swipes."""
         for _ in range(8):
             self.sh(f"input swipe {points} 300")
-            time.sleep(5)
-            texts = [text for text, _ in self.texts()]
-            if texts and (words in texts) == shown:
-                return
+            for _ in range(5):  # one swipe too many would move what has come up
+                time.sleep(4)
+                texts = [text for text, _ in self.texts()]
+                if texts and (words in texts) == shown:
+                    return
         raise SystemExit(f"swiping {points} did not {'show' if shown else 'hide'} {words!r}")
 
     def set_clock(self):
@@ -190,7 +191,14 @@ class Device:
         raise SystemExit("the screen does not settle")
 
     def save(self, lang: str, name: str):
-        image = self.screen()
+        for _ in range(5):
+            self.set_clock()
+            time.sleep(5)
+            image = self.screen()
+            if self.sh("date +%H:%M").strip() == CLOCK:
+                break
+        else:
+            raise SystemExit("the minute passed before the screen settled")
         width = WIDTH if image.width < image.height else WIDTH * image.width // image.height
         path = OUT / lang.lower() / f"{name}.webp"
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -223,6 +231,11 @@ def turn_on_pro(device: Device):
     write_prefs(device, "pro", '<boolean name="debug_pro" value="true" />')
 
 
+def stop_wallpaper_guide(device: Device):
+    """Keeps the launcher from suggesting its live wallpaper over the home when the workspace changes."""
+    write_prefs(device, "live_wallpaper_prompt", '<boolean name="never" value="true" />')
+
+
 def change_settings(device: Device, **values):
     """Restarts the home with some of the launcher's settings changed."""
     device.sh(f"am force-stop {APP}")
@@ -241,6 +254,7 @@ def fresh_start(device: Device) -> dict:
             prefs = read_prefs(device, "launcher")
             if "settings" in prefs and json.loads(prefs["settings"]).get("themeId"):
                 turn_on_pro(device)
+                stop_wallpaper_guide(device)
                 themes = {json.loads(device.sh(f"cat {path}"))["name"]: path.split("/")[-2]
                           for path in device.sh(f"ls {DATA}/files/themes/*/theme.json").split()}
                 return {"settings": json.loads(prefs["settings"]), "tabs": read_prefs(device, "tabs"), "themes": themes}
@@ -394,8 +408,6 @@ def capture(device: Device, base: dict, lang: str):
     time.sleep(3)
     device.save(lang, "tabs")
     device.swipe("900 300 150 300", tab, shown=False)
-    device.set_clock()
-    time.sleep(5)
     device.save(lang, "widgets")
     device.swipe("540 2083 540 1500", words["settings_item_workspace_manager"])  # up from the dock's handle
     time.sleep(5)
