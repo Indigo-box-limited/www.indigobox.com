@@ -128,7 +128,7 @@ def target(path: Path, href: str) -> Path:
 
 
 def is_redirect(path: Path) -> bool:
-    return path.is_file() and bool(REFRESH.search(path.read_text(encoding="utf-8")))
+    return path.suffix == ".html" and path.is_file() and bool(REFRESH.search(path.read_text(encoding="utf-8")))
 
 
 class Page(HTMLParser):
