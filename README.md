@@ -11,10 +11,11 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版 (月額か買い切り)・APK 版 (支援者向け) の比較表 |
 | `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・支援者向けの APK 版の入手・支援をやめたあと・手動更新と Play プロテクトの警告・新しい版の通知) |
 | `apps/indigo-launcher/changes.html` | 版ごとの変更点。アプリの「変更点を見る」と更新後の通知から開く |
-| `apps/indigo-launcher/updates.json` | APK 版が新しい版を確かめるために読むファイル (下の「新しい版を出すとき」) |
+| `apps/indigo-launcher/updates.json` | アプリが読むファイル。APK 版の最新の版 (下の「新しい版を出すとき」) と、安全の警告 (「安全の警告を出すとき」) |
+| `apps/indigo-launcher/safety.html` | 安全のお知らせ。アプリの安全の警告の「くわしく見る」から、件の ID のアンカー (`#2026-001` など) で開く |
 | `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
 | `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
-| `international/<言語>/` | 上の 7 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
+| `international/<言語>/` | 上の 8 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
 | `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
 | `assets/screenshots/<アプリ>/<言語>/` | アプリのスクリーンショット (WebP)。`scripts/screenshots.py` で全言語を撮る (下の「スクリーンショットの撮り方」) |
 | `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・サイト名 (`Indigo Box`)・出力から外すファイル |
@@ -22,12 +23,13 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `_includes/` | ページの位置 (`paths.html`: 言語のフォルダからのパス・トップへの相対パス・属するアプリ)・サイトのナビ (`nav.html`)・アプリのナビ (`app-nav.html`)・トップのアプリの一覧 (`app-list.html`)・言語の切り替え (`lang-switch.html`、全言語の一覧)・スクリーンショット (`screenshot.html`: ページの言語の画像と代替テキスト) |
 | `_data/languages.yml` | サイトの言語の一覧 (言語コード・フォルダ・言語の名前)。言語の切り替え・hreflang・`assets/lang.js` はここから作る |
 | `_data/nav.yml` | サイトのナビ (トップ / 各アプリ / お問い合わせ) の項目と、その全言語の文言。フッターにも出すものは `footer: true` |
-| `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / 変更点 / プライバシー ポリシー / フィードバック) |
+| `_data/apps.yml` | アプリの一覧: 名前・アイコン・全言語の一行の説明 (トップとアプリのページのフッターに出す)・アプリのページの中のナビ (概要 / 使い方・FAQ / 変更点 / 安全のお知らせ / プライバシー ポリシー / フィードバック) |
 | `_data/screenshots.yml` | スクリーンショットの大きさと、全言語の代替テキスト |
 | `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
 | `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、スクリーンショット (ページの言語の画像か・代替テキスト・大きさ・重さ)、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか、APK 版を支援者向けと書いているか |
+| `scripts/alerts.py`・`scripts/test_alerts.py` | `updates.json` の安全の警告の検査 (`check.py` から呼ばれる) と、そのテスト (`python3 -m unittest discover -s scripts`) |
 | `Gemfile` | 手元でビルドするための `github-pages` gem (GitHub Pages と同じ版の Jekyll とプラグイン) |
 
 ## ページの直し方
@@ -51,7 +53,7 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 1. `_data/languages.yml` に言語コード (`lang`・hreflang に使う。例 `zh-CN`)・フォルダ (`international/<小文字のコード>/`)・その言語での名前を足す
 2. `_config.yml` の `defaults` に、そのフォルダの `lang` を足す
 3. `_data/i18n.yml` (共通部分の文言・翻訳の注記) と `_data/nav.yml` (ナビ) にその言語の文言を足す
-4. `international/<フォルダ>/` に 7 ページを訳して作る (front matter の `title` には、サイトのページは「Indigo Box」、アプリのページはアプリの名前を入れる)。`_data/apps.yml` の `tagline`・`nav` にもその言語の文言を足す
+4. `international/<フォルダ>/` に 8 ページを訳して作る (front matter の `title` には、サイトのページは「Indigo Box」、アプリのページはアプリの名前を入れる)。`_data/apps.yml` の `tagline`・`nav` にもその言語の文言を足す
 5. `scripts/check.py` の `LANGS` に足し、ビルドして検査を通す (`assets/lang.js` の言語の一覧は `_data/languages.yml` から作られる)
 
 ## 言語の出し分け
@@ -110,15 +112,55 @@ APK 版は、プロジェクトを定期的に支援してくれる人だけに�
 1. `apps/indigo-launcher/changes.html` の一番上に、その版の変更点を全言語で書く
 2. **APK 版の配布が始まってから** `apps/indigo-launcher/updates.json` の `versionCode`・`versionName` を、配った APK と同じ値にする。先に変えると、まだ入手できない版を知らせてしまう
 
-`updates.json` は APK 版のアプリが 1 日 1 回ほど読み、`versionCode` が端末の版より大きければ知らせる。Google Play 版は Google Play に確かめるので、このファイルは読まない。
+`updates.json` は APK 版のアプリが 1 日 1 回ほど読み、`versionCode` が端末の版より大きければ知らせる。Google Play 版は、新しい版を Google Play に確かめ、このファイルからは安全の警告だけを読む。
 
 | キー | 中身 |
 |---|---|
 | `format` | ファイルの形式。`1` のまま変えない (配った版のアプリは `1` しか読まない)。情報を足すときは新しいキーを足す (知らないキーは無視される) |
 | `apk.versionCode`・`apk.versionName` | 配っている最新の APK の版 (アプリの `app/build.gradle.kts` の値。`-sideload` は付けない) |
 | `apk.changes` | 変更点のページ。言語のフォルダからのパスで書く (アプリが、その言語のフォルダを付けて開く) |
+| `alerts` | 安全の警告の一覧 (下の「安全の警告を出すとき」)。無ければ `[]` |
 
 アプリは「入手する」の場所 (`index.html` の `id="get"`) を開くので、この id を消さない。
+
+## 安全の警告を出すとき
+
+セキュリティリスクなどのある版を使っている人に、ホームを開いたときにダイアログを出し、更新・利用の停止・自己責任での継続から選んでもらう。アプリは、更新の通知をオフにしている人の分も含めて 1 日 1 回ほど `updates.json` を読み、入っている版が当てはまるかを端末の中で比べる。
+
+1. 直した版を作り、**配布が始まってから**次へ進む (Google Play で公開され、APK も入手できる)。先に出すと、更新できないのに警告だけが出る。APK 版は、`apk.versionCode` を直した版にしてあること
+2. 被害の状況を JVN・NVD・開発元などで確かめる。**確かめた日**を `harm.checked` に書く
+3. `safety.html` に、件の ID を付けた `<section id="2026-001">` を**全言語**で書く。ひな形はページのコメントの中にある。ニュース記事や開発元のブログへのリンクは、こちらにだけ載せる
+4. `updates.json` の `alerts` に 1 件足す (下の例)
+5. ビルドして `python3 scripts/check.py` を通す。確認日の抜けや未来の日付・許可していない行き先のリンク・報告があるのに関連情報がないこと・言語の抜けも見つける
+6. 出す前に、当てはまる版のアプリで見え方を確かめる (`SafetyWarningUiTest` の `readSafetyAlerts` に、書いた 1 件を渡しても試せる)。版の範囲を広く書くと、直した版の人にも出てしまうので、もう一度確かめる
+7. `develop` にマージして公開する。1 日ほどで届く
+
+```json
+"alerts": [{
+  "id": "2026-001",
+  "kind": "security",
+  "play": { "from": 1, "to": 3, "fixedName": "1.0.1" },
+  "apk": { "from": 1, "to": 3, "fixedName": "1.0.1" },
+  "harm": { "status": "none", "checked": "2026-12-23" },
+  "links": [{ "name": { "ja": "JVN の脆弱性情報", "en": "JVN" }, "url": "https://jvn.jp/jp/JVN00000000/" }],
+  "texts": {
+    "ja": { "risk": "悪意あるユーザーに ○○ をされるおそれがあります。", "cause": "依存ライブラリ ○○ で、CVE-XXXX-XXXXX の脆弱性が発見されました。" },
+    "en": { "risk": "…", "cause": "…" }
+  }
+}]
+```
+
+| キー | 中身 |
+|---|---|
+| `id` | 件の ID (英小文字・数字・`-`)。**出したあとは変えない** (変えると別の件になり、使い続けると選んだ人にもまた出る)。使い回さない |
+| `kind` | `security` (セキュリティリスク)・`dataLoss` (データが失われるおそれ)・`defect` (重大な不具合) |
+| `play`・`apk` | Google Play 版と APK 版の、当てはまる `versionCode` の範囲 (`from` 以上 `to` 以下) と、直った版の名前 `fixedName`。当てはまらない配り方は書かない |
+| `harm.status` | 被害の状況。`none` (報告はない)・`reported` (報告がある)・`unknown` (分かっていない)。`reported` にすると、使い続けると選んだ人にも、もう一度だけダイアログが出る |
+| `harm.checked` | 状況を**運営側が確かめた日** (`YYYY-MM-DD`)。`status` が変わらなくても、確かめ直したら更新する (ダイアログは出し直さず、設定の画面の日付だけが変わる) |
+| `links` | 関連情報 (3 件まで)。JVN・NVD・CVE・Android の公式のセキュリティ情報・GitHub の脆弱性情報 (`github.com/advisories/`) だけ (`scripts/alerts.py` の `DESTINATIONS`。アプリの `SafetyWarnings.kt` と同じ)。ほかは `safety.html` に載せる。`reported` のときは、ここか `safety.html` に 1 件以上 |
+| `texts` | 言語ごとの説明 (キーは `ja` と `international/` のフォルダ名)。`risk` に何が起こりうるかを専門用語を使わずに、`cause` に原因 (ライブラリの名前・CVE の番号) を書く。それぞれ 600 字まで。ただの文字として出る (HTML やリンクは書けない)。アプリは、その言語が無ければ英語を出す |
+
+当てはまる人がいなくなったら `alerts` から消してよい (アプリの警告も消える)。`safety.html` の説明は記録として残す。まちがえて出したときも、`alerts` から消せば次の確認で消える。
 
 ## プライバシー ポリシーの元
 
