@@ -3,35 +3,67 @@ title: "Indigo Launcher — una pantalla de inicio que construyes tú"
 description: "Una app de pantalla de inicio para Android que das forma con pestañas de apps, espacios de trabajo y widgets hechos por ti."
 ---
 
-  <div class="wrap hero">
-    <h1>Tu pantalla de inicio, a tu manera.</h1>
-    <p>Indigo Launcher es una app de pantalla de inicio para Android que construyes con pestañas de apps, espacios de trabajo y widgets diseñados por ti. Sin anuncios ni análisis de uso.</p>
+  <div class="wrap hero hero-shot">
+    <div>
+      <h1>Tu pantalla de inicio, a tu manera.</h1>
+      <p>Indigo Launcher es una app de pantalla de inicio para Android que construyes con pestañas de apps, espacios de trabajo y widgets diseñados por ti. Sin anuncios ni análisis de uso.</p>
+    </div>
+    {% include screenshot.html name="home" eager=true %}
   </div>
   <main class="wrap">
     <h2>Qué hace</h2>
+    <ul class="showcase">
+      <li>
+        {% include screenshot.html name="tabs" %}
+        <div><strong>Apps en pestañas</strong>Organiza las apps en paneles con pestañas y cambia de una a otra deslizando o tocando una pestaña. También hay carpetas.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="workspaces" %}
+        <div><strong>Espacios de trabajo y pantallas</strong>Crea pantallas de inicio distintas para el trabajo, el fin de semana y más, y cambia entre ellas desde el asa del dock. En los ajustes de gestos puedes cambiar lo que hace deslizar el asa hacia arriba. Al iniciar el launcher aparecen el espacio de trabajo y la pantalla que establezcas como principales. También puedes elegir qué hace el botón de inicio según dónde lo pulses. En los ajustes, el «Gestor de espacios de trabajo» muestra una vista previa de cada pantalla principal para añadir, eliminar, establecer como principal y elegir temas en un solo lugar. Las pantallas de cada espacio de trabajo también se muestran en vista previa para añadirlas, eliminarlas y reordenarlas arrastrando. También puedes asignar gestos para abrir el gestor, ir a la pantalla principal o pasar al espacio de trabajo o la pantalla siguiente o anterior. También puedes elegir, para cada espacio de trabajo, si al deslizar entre pantallas se pasa en bucle de un extremo al otro.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="widgets" %}
+        <div><strong>Widgets integrados</strong>Reloj, tiempo, calendario (festivos y aniversarios), tiempo de pantalla, recursos del dispositivo, contenido en reproducción (reproducir, pausar, saltar y buscar; también en piezas sueltas, como la carátula del álbum o la posición de reproducción, y como animación de fondo que cambia según el género de la canción), HTML (muestra la página web que elijas, o el HTML y los iframes que escribas) y más.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="theme" %}
+        <div><strong>Temas</strong>Instala temas desde la lista oficial, una URL o un archivo ZIP, y usa uno distinto en cada espacio de trabajo. Los temas también pueden cambiar solos entre uno claro y uno oscuro según el modo oscuro del dispositivo. Elige “No usar ningún tema” para volver al aspecto que tenías antes de aplicar uno.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="drawer" %}
+        <div><strong>Orden del cajón</strong>Ordena el cajón por nombre (A–Z o Z–A), por “Más usadas” (las apps que más abres desde este launcher) o por “Instaladas recientemente”. También puedes dividirlo por categorías.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="settings" %}
+        <div><strong>Búsqueda de ajustes</strong>Escribe en “Buscar ajustes”, arriba del menú de ajustes del launcher, para encontrar un ajuste por su nombre o por palabras relacionadas (“oscuro” encuentra el modo de color, “dock” la pantalla principal). No distingue mayúsculas y minúsculas, y cada resultado muestra dónde está, como “Apariencia › Iconos”. Elige uno para abrir su página, desplazada hasta el ajuste y resaltada un momento.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="search" %}
+        <div><strong>Búsqueda universal</strong>El mismo cuadro de búsqueda encuentra también accesos directos de apps, contactos, ajustes del dispositivo (Wi-Fi, Bluetooth y más), búsquedas web (con el buscador que elijas) y Play Store, y muestra el resultado cuando escribes una operación. Elige qué muestra en “Apps › Búsqueda › Qué mostrar en la búsqueda” en los ajustes; los contactos solo aparecen si lo permites.</div>
+      </li>
+      <li class="full wide">
+        {% include screenshot.html name="landscape" %}
+        <div><strong>Horizontal, tabletas y plegables</strong>Elige en “Controles › Navegación y orientación › Orientación de la pantalla” en los ajustes si la pantalla de inicio se queda en vertical o gira con el dispositivo. Vertical y horizontal pueden tener cada uno su propia distribución, con el dock abajo, arriba, a la izquierda o a la derecha.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="icons" %}
+        <div><strong>Iconos</strong>Usa paquetes de iconos (formato Nova / ADW) o iconos generados con colores y formas a juego. Para las apps cuyos iconos no se pueden generar automáticamente (como los iconos de estilo antiguo), elige entre vistas previas hechas extrayendo el primer plano o el dibujo; “Automático” los crea todos de una vez con el mejor método para cada app. Mantén pulsada cualquier app o acceso directo y elige “Cambiar icono” para usar tu propia imagen.</div>
+      </li>
+    </ul>
     <ul class="features">
-      <li><strong>Apps en pestañas</strong>Organiza las apps en paneles con pestañas y cambia de una a otra deslizando o tocando una pestaña. También hay carpetas.</li>
-      <li><strong>Espacios de trabajo y pantallas</strong>Crea pantallas de inicio distintas para el trabajo, el fin de semana y más, y cambia entre ellas desde el asa del dock. En los ajustes de gestos puedes cambiar lo que hace deslizar el asa hacia arriba. Al iniciar el launcher aparecen el espacio de trabajo y la pantalla que establezcas como principales. También puedes elegir qué hace el botón de inicio según dónde lo pulses. En los ajustes, el «Gestor de espacios de trabajo» muestra una vista previa de cada pantalla principal para añadir, eliminar, establecer como principal y elegir temas en un solo lugar. Las pantallas de cada espacio de trabajo también se muestran en vista previa para añadirlas, eliminarlas y reordenarlas arrastrando. También puedes asignar gestos para abrir el gestor, ir a la pantalla principal o pasar al espacio de trabajo o la pantalla siguiente o anterior. También puedes elegir, para cada espacio de trabajo, si al deslizar entre pantallas se pasa en bucle de un extremo al otro.</li>
       <li><strong>Fondos de los espacios de trabajo fuera del launcher</strong>Configura el fondo animado del launcher para ver el fondo del espacio de trabajo actual también al abrir y cerrar apps, en las apps recientes y en la pantalla de bloqueo.</li>
       <li><strong>Dock con más páginas</strong>Elige “Páginas” o “Desplazar de lado” en el creador del dock para poner en él tantas apps como quieras y alcanzarlas deslizando a izquierda o derecha. También puedes elegir la forma y los colores del indicador de página.</li>
       <li><strong>Ocultar el dock</strong>Muestra el dock siempre, no lo muestres nunca o mantenlo oculto hasta que lo necesites. Para sacarlo, desliza hacia dentro desde su borde de la pantalla o usa un gesto que hayas asignado. También puedes elegir si desplaza la pantalla de inicio o aparece superpuesto.</li>
       <li><strong>Pantallas en todas direcciones</strong>Coloca el cajón de apps, los archivos, los widgets y las apps frecuentes en la dirección de deslizamiento que prefieras.</li>
-      <li><strong>Widgets integrados</strong>Reloj, tiempo (con avisos de la Agencia Meteorológica de Japón en Japón), calendario (festivos y aniversarios), tiempo de pantalla, recursos del dispositivo, contenido en reproducción (reproducir, pausar, saltar y buscar; también en piezas sueltas, como la carátula del álbum o la posición de reproducción, y como animación de fondo que cambia según el género de la canción), HTML (muestra la página web que elijas, o el HTML y los iframes que escribas) y más.</li>
       <li><strong>Widgets hechos por ti</strong>Combina widgets e imágenes en cuadrículas, pilas y lienzos, y guárdalos y compártelos como widgets personalizados.</li>
-      <li><strong>Temas</strong>Instala temas desde la lista oficial, una URL o un archivo ZIP, y usa uno distinto en cada espacio de trabajo. Los temas también pueden cambiar solos entre uno claro y uno oscuro según el modo oscuro del dispositivo. Elige “No usar ningún tema” para volver al aspecto que tenías antes de aplicar uno.</li>
       <li><strong>Perfil de trabajo y espacio privado</strong>Las apps del perfil de trabajo y del espacio privado aparecen en el cajón, filtradas por Personal, Trabajo o Privado. Pausa las apps de trabajo o bloquea el espacio privado directamente desde el cajón.</li>
       <li><strong>Búsqueda de apps</strong>La búsqueda del cajón encuentra apps por el inicio de las palabras, por las iniciales (“gm” para Google Maps) y con pequeñas erratas, y reconoce los nombres en japonés tanto si escribes en hiragana, katakana o rōmaji. Las mejores coincidencias salen primero y Enter abre la primera.</li>
-      <li><strong>Orden del cajón</strong>Ordena el cajón por nombre (A–Z o Z–A), por “Más usadas” (las apps que más abres desde este launcher) o por “Instaladas recientemente”. También puedes dividirlo por categorías.</li>
-      <li><strong>Búsqueda de ajustes</strong>Escribe en “Buscar ajustes”, arriba del menú de ajustes del launcher, para encontrar un ajuste por su nombre o por palabras relacionadas (“oscuro” encuentra el modo de color, “dock” la pantalla principal). No distingue mayúsculas y minúsculas, y cada resultado muestra dónde está, como “Apariencia › Iconos”. Elige uno para abrir su página, desplazada hasta el ajuste y resaltada un momento.</li>
-      <li><strong>Búsqueda universal</strong>El mismo cuadro de búsqueda encuentra también accesos directos de apps, contactos, ajustes del dispositivo (Wi-Fi, Bluetooth y más), búsquedas web (con el buscador que elijas) y Play Store, y muestra el resultado cuando escribes una operación. Elige qué muestra en “Apps › Búsqueda › Qué mostrar en la búsqueda” en los ajustes; los contactos solo aparecen si lo permites.</li>
       <li><strong>Siete idiomas</strong>Úsalo en inglés, japonés, chino (simplificado), coreano, español, portugués o hindi. Sigue el idioma del dispositivo y, en Android 13 o posterior, puedes elegir un idioma solo para esta app en los ajustes del dispositivo. Las piezas y formatos del calendario japonés (rokuyō, nombres tradicionales de los meses, años de la era japonesa) solo se pueden elegir cuando el idioma es japonés.</li>
-      <li><strong>Horizontal, tabletas y plegables</strong>Elige en “Controles › Navegación y orientación › Orientación de la pantalla” en los ajustes si la pantalla de inicio se queda en vertical o gira con el dispositivo. Vertical y horizontal pueden tener cada uno su propia distribución, con el dock abajo, arriba, a la izquierda o a la derecha.</li>
       <li><strong>Ocultar apps</strong>Oculta las apps que no usas desde el menú de pulsación larga del cajón. Vuelve a mostrarlas en los ajustes o deja que aparezcan solo al buscar.</li>
       <li><strong>Bloquear apps y carpetas</strong>Mantén pulsada una app o carpeta y elige “Bloquear” para pedir tu huella, tu cara o el bloqueo de pantalla antes de abrirla. Puedes elegir cuánto tiempo sigue desbloqueada después. El bloqueo solo funciona al abrir desde este launcher.</li>
       <li><strong>Cambiar el nombre de las apps</strong>Mantén pulsada una app y elige “Cambiar nombre de la app” para cambiar el nombre que se muestra en la pantalla de inicio, el dock y el cajón. La búsqueda la encuentra por el nombre nuevo o el original, y borrar el nombre recupera el original.</li>
       <li><strong>Deslizar y doble toque en los iconos</strong>Mantén pulsado un icono de la pantalla de inicio o del dock y elige “Deslizar y doble toque” para darle acciones al deslizar hacia arriba, deslizar hacia abajo y tocar dos veces, como abrir otra app, desplegar las notificaciones o bloquear la pantalla.</li>
       <li><strong>Añadir apps nuevas a la pantalla de inicio</strong>Activa “Apps › Colocación y visibilidad › Colocar apps nuevas automáticamente” en los ajustes para colocar las apps que instales en una celda libre de la pantalla que estás viendo (las actualizaciones de apps no se añaden).</li>
-      <li><strong>Iconos</strong>Usa paquetes de iconos (formato Nova / ADW) o iconos generados con colores y formas a juego. Para las apps cuyos iconos no se pueden generar automáticamente (como los iconos de estilo antiguo), elige entre vistas previas hechas extrayendo el primer plano o el dibujo; “Automático” los crea todos de una vez con el mejor método para cada app. Mantén pulsada cualquier app o acceso directo y elige “Cambiar icono” para usar tu propia imagen.</li>
       <li><strong>Instantáneas</strong>Guarda toda tu configuración y diseño, restáuralos cuando quieras o pásalos a otro dispositivo. Con Pro, haz copias de seguridad automáticas cada día o cada semana en la carpeta que elijas (por ejemplo, una sincronizada con la nube).</li>
       <li><strong>Cámbiate desde Nova Launcher, Lawnchair o Smart Launcher</strong>Importa las apps, accesos directos, carpetas, widgets y el dock de tu pantalla de inicio desde una copia de seguridad de Nova Launcher, Lawnchair o Smart Launcher.</li>
     </ul>
