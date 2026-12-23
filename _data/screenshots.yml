@@ -1,0 +1,104 @@
+# The screenshots of the apps: assets/screenshots/<app>/<language code in lower case>/<name>.webp, taken by
+# scripts/screenshots.py in every language. Shown with _includes/screenshot.html.
+# width, height: the size of the images; the codes of languages.yml: the alt text in each language
+indigo-launcher:
+  home:
+    width: 540
+    height: 1200
+    ja: Indigo Launcher のホーム画面。大きな時計と天気予報の下に、タブで分けたアプリとドックが並んでいる
+    en: The Indigo Launcher home screen, with a large clock and the weather above apps in tabs and the dock
+    zh-CN: Indigo Launcher 的主屏幕：大时钟和天气预报下方是分标签页的应用和程序坞
+    ko: Indigo Launcher의 홈 화면. 큰 시계와 날씨 아래에 탭으로 나눈 앱과 독이 있다
+    es: Pantalla de inicio de Indigo Launcher, con un reloj grande y el tiempo sobre las apps en pestañas y el dock
+    pt: Tela inicial do Indigo Launcher, com um relógio grande e a previsão do tempo acima dos apps em abas e do dock
+    hi: Indigo Launcher की होम स्क्रीन, जिसमें बड़ी घड़ी और मौसम के नीचे टैब में बंटे ऐप और डॉक हैं
+  tabs:
+    width: 540
+    height: 1200
+    ja: ホーム画面で「楽しみ」のタブに切り替え、動画や音楽のアプリを出したところ
+    en: The home screen switched to the “Fun” tab, showing video and music apps
+    zh-CN: 主屏幕切换到“娱乐”标签页，显示视频和音乐应用
+    ko: 홈 화면에서 ‘여가’ 탭으로 바꿔 동영상과 음악 앱을 표시한 모습
+    es: La pantalla de inicio en la pestaña «Ocio», con apps de vídeo y música
+    pt: A tela inicial na aba “Lazer”, com apps de vídeo e música
+    hi: होम स्क्रीन पर “मनोरंजन” टैब खुला है, जिसमें वीडियो और संगीत के ऐप दिख रहे हैं
+  workspaces:
+    width: 540
+    height: 1200
+    ja: ワークスペース管理の画面。ホーム・仕事・休日のワークスペースがプレビューで並んでいる
+    en: The workspace manager, with previews of the Home, Work and Weekend workspaces
+    zh-CN: 工作区管理界面，以预览显示主页、工作和周末工作区
+    ko: 작업공간 관리 화면. 홈, 업무, 주말 작업공간이 미리보기로 나열되어 있다
+    es: El gestor de espacios de trabajo, con vistas previas de los espacios Inicio, Trabajo y Finde
+    pt: O gerenciador de espaços de trabalho, com prévias dos espaços Início, Trabalho e Folga
+    hi: वर्कस्पेस मैनेजर, जिसमें होम, काम और छुट्टी वर्कस्पेस के प्रीव्यू हैं
+  widgets:
+    width: 540
+    height: 1200
+    ja: カレンダー・1 週間の天気・端末のリソース・アナログ時計のウィジェットを並べたスクリーン
+    en: A screen with calendar, weekly weather, device resources and analogue clock widgets
+    zh-CN: 排列着日历、一周天气、设备资源和模拟时钟小部件的屏幕
+    ko: 캘린더, 주간 날씨, 기기 리소스, 아날로그 시계 위젯을 배치한 화면
+    es: Una pantalla con widgets de calendario, tiempo semanal, recursos del dispositivo y reloj analógico
+    pt: Uma tela com widgets de calendário, previsão da semana, recursos do aparelho e relógio analógico
+    hi: कैलेंडर, हफ़्ते का मौसम, डिवाइस के संसाधन और एनालॉग घड़ी के विजेट वाली स्क्रीन
+  theme:
+    width: 540
+    height: 1200
+    ja: ダークテーマを当てた仕事用のワークスペース。カレンダーと仕事のアプリが並んでいる
+    en: The Work workspace in a dark theme, with a calendar and work apps
+    zh-CN: 应用了深色主题的工作用工作区，显示日历和工作应用
+    ko: 어두운 테마를 적용한 업무용 작업공간. 캘린더와 업무 앱이 있다
+    es: El espacio de trabajo Trabajo con un tema oscuro, un calendario y apps de trabajo
+    pt: O espaço de trabalho Trabalho com um tema escuro, um calendário e apps de trabalho
+    hi: डार्क थीम में काम वाला वर्कस्पेस, जिसमें कैलेंडर और काम के ऐप हैं
+  drawer:
+    width: 540
+    height: 1200
+    ja: アプリの一覧 (ドロワー)。検索欄の下に、入っているアプリが並んでいる
+    en: The app drawer, with the installed apps below the search box
+    zh-CN: 应用抽屉：搜索框下方排列着已安装的应用
+    ko: 앱 서랍. 검색창 아래에 설치된 앱이 나열되어 있다
+    es: El cajón de apps, con las apps instaladas bajo el cuadro de búsqueda
+    pt: A gaveta de apps, com os apps instalados abaixo da caixa de pesquisa
+    hi: ऐप ड्रॉअर, जिसमें खोज बॉक्स के नीचे इंस्टॉल किए गए ऐप हैं
+  settings:
+    width: 540
+    height: 1200
+    ja: ランチャーの設定のメニュー。上に「設定を検索」の欄があり、下に設定の分類が並んでいる
+    en: The launcher settings menu, with the “Search settings” box above the groups of settings
+    zh-CN: 启动器的设置菜单：上方是搜索设置的输入框，下方是设置分类
+    ko: 런처 설정 메뉴. 위에 설정 검색창이 있고 아래에 설정 분류가 나열되어 있다
+    es: El menú de ajustes del launcher, con el cuadro para buscar ajustes sobre los grupos de ajustes
+    pt: O menu de configurações do launcher, com a caixa de pesquisa acima dos grupos de configurações
+    hi: लॉन्चर की सेटिंग का मेन्यू, जिसमें सेटिंग खोजने का बॉक्स और उसके नीचे सेटिंग के समूह हैं
+  search:
+    width: 540
+    height: 1200
+    ja: ドロワーの検索欄に「ma」と入れ、一致したアプリやウェブ検索などの結果が出たところ
+    en: Drawer search for “ma”, with matching apps, web search and other results
+    zh-CN: 在抽屉中搜索“ma”，显示匹配的应用和网页搜索等结果
+    ko: 서랍에서 ‘ma’를 검색해 일치하는 앱과 웹 검색 등의 결과가 표시된 모습
+    es: Búsqueda de «ma» en el cajón, con las apps que coinciden, la búsqueda web y otros resultados
+    pt: Pesquisa por “ma” na gaveta, com os apps encontrados, a pesquisa na web e outros resultados
+    hi: ड्रॉअर में “ma” की खोज, जिसमें मेल खाते ऐप, वेब खोज और दूसरे नतीजे हैं
+  landscape:
+    width: 1200
+    height: 540
+    ja: 端末を横向きにしたホーム画面
+    en: The home screen in landscape
+    zh-CN: 横屏时的主屏幕
+    ko: 가로 방향의 홈 화면
+    es: La pantalla de inicio en horizontal
+    pt: A tela inicial na horizontal
+    hi: लैंडस्केप में होम स्क्रीन
+  icons:
+    width: 540
+    height: 1200
+    ja: 自動生成で色と形をそろえたアイコンが並ぶホーム画面
+    en: The home screen with generated icons in matching colours and shapes
+    zh-CN: 主屏幕上排列着颜色和形状统一的自动生成图标
+    ko: 색과 모양을 맞춘 자동 생성 아이콘이 있는 홈 화면
+    es: La pantalla de inicio con iconos generados de colores y formas a juego
+    pt: A tela inicial com ícones gerados de cores e formatos combinando
+    hi: एक जैसे रंग और आकार वाले जनरेट किए गए आइकॉन के साथ होम स्क्रीन
