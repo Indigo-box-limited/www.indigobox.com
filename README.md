@@ -8,7 +8,7 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 |---|---|
 | `index.html` | トップ。Indigo Box の紹介と、各アプリ (アイコン・名前・一行の説明) へのリンク (`_includes/app-list.html`) |
 | `contact.html` | お問い合わせ (会社のもの。Indigo Launcher のフィードバックの送り方へのリンクも) |
-| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版 (支援者向け) の比較表 |
+| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版 (月額か買い切り)・APK 版 (支援者向け) の比較表 |
 | `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・支援者向けの APK 版の入手・支援をやめたあと・手動更新と Play プロテクトの警告・新しい版の通知) |
 | `apps/indigo-launcher/changes.html` | 版ごとの変更点。アプリの「変更点を見る」と更新後の通知から開く |
 | `apps/indigo-launcher/updates.json` | APK 版が新しい版を確かめるために読むファイル (下の「新しい版を出すとき」) |
