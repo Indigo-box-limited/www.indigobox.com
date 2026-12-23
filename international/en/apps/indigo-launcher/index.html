@@ -3,35 +3,67 @@ title: "Indigo Launcher — a home screen you build yourself"
 description: "An Android home screen app you shape with app tabs, workspaces and widgets you make yourself."
 ---
 
-  <div class="wrap hero">
-    <h1>Your home screen, your way.</h1>
-    <p>Indigo Launcher is an Android home screen app you build from app tabs, workspaces and widgets you design yourself. No ads, no usage analytics.</p>
+  <div class="wrap hero hero-shot">
+    <div>
+      <h1>Your home screen, your way.</h1>
+      <p>Indigo Launcher is an Android home screen app you build from app tabs, workspaces and widgets you design yourself. No ads, no usage analytics.</p>
+    </div>
+    {% include screenshot.html name="home" eager=true %}
   </div>
   <main class="wrap">
     <h2>What it does</h2>
+    <ul class="showcase">
+      <li>
+        {% include screenshot.html name="tabs" %}
+        <div><strong>Apps in tabs</strong>Arrange apps in tabbed panels and switch with a swipe or a tab. Folders too.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="workspaces" %}
+        <div><strong>Workspaces and screens</strong>Make separate home screens for work, weekends and more, and switch from the dock handle. You can change what swiping up on the handle does in the gesture settings. The workspace and screen you set as main appear when the launcher starts. You can also choose what the home button does depending on where you press it. In Settings, the “Workspace manager” shows a preview of each main screen, so you can add, delete, set as main and choose themes in one place. Each workspace’s screens are shown as previews too, so you can add, delete and drag to reorder them. You can also assign gestures to open the workspace manager, go to your main screen, or move to the next or previous workspace or screen. You can also set, for each workspace, whether swiping between screens loops from one end to the other.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="widgets" %}
+        <div><strong>Built-in widgets</strong>Clock, weather, calendar (holidays and anniversaries), screen time, device resources, now playing media (play, pause, skip and seek; also as single parts such as album art or playback position, and as a background animation that changes with the genre of the song), HTML (shows a web page you choose, or HTML and iframes you write) and more.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="theme" %}
+        <div><strong>Themes</strong>Install themes from the official list, a URL or a ZIP file, and use a different one per workspace. Themes can also switch automatically between a light and a dark one with the device's dark mode. Choose “Don't use a theme” to go back to the look you had before applying one.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="drawer" %}
+        <div><strong>Drawer sorting</strong>Sort the drawer by name (A–Z or Z–A), by “Most used” (apps you open most from this launcher) or by “Recently installed”. You can also split it by category.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="settings" %}
+        <div><strong>Settings search</strong>Type in “Search settings” at the top of the launcher settings menu to find a setting by its name or by related words (“dark” finds Color mode, “dock” finds Main screen). Case doesn’t matter, and each result shows where it lives, such as “Appearance › Icons”. Pick one to open its page, scrolled to the setting and briefly highlighted.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="search" %}
+        <div><strong>Universal search</strong>The same search box also finds app shortcuts, contacts, device settings (Wi-Fi, Bluetooth and more), web search (with the search engine of your choice) and the Play Store, and shows the answer when you type a calculation. Choose what it shows under “Apps › Search › What to show in search” in settings; contacts appear only if you allow it.</div>
+      </li>
+      <li class="full wide">
+        {% include screenshot.html name="landscape" %}
+        <div><strong>Landscape, tablets and foldables</strong>Choose under “Controls › Navigation and orientation › Screen orientation” in settings whether the home screen stays in portrait or rotates with the device. Portrait and landscape can each have their own layout, with the dock at the bottom, top, left or right.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="icons" %}
+        <div><strong>Icons</strong>Use icon packs (Nova / ADW format) or generated icons with matching colours and shapes. For apps whose icons cannot be generated automatically (such as older-style icons), pick from previews made by extracting the foreground or the artwork; “Automatic” creates them all at once with the best method for each app. Long-press any app or shortcut and choose “Change icon” to use your own image.</div>
+      </li>
+    </ul>
     <ul class="features">
-      <li><strong>Apps in tabs</strong>Arrange apps in tabbed panels and switch with a swipe or a tab. Folders too.</li>
-      <li><strong>Workspaces and screens</strong>Make separate home screens for work, weekends and more, and switch from the dock handle. You can change what swiping up on the handle does in the gesture settings. The workspace and screen you set as main appear when the launcher starts. You can also choose what the home button does depending on where you press it. In Settings, the “Workspace manager” shows a preview of each main screen, so you can add, delete, set as main and choose themes in one place. Each workspace’s screens are shown as previews too, so you can add, delete and drag to reorder them. You can also assign gestures to open the workspace manager, go to your main screen, or move to the next or previous workspace or screen. You can also set, for each workspace, whether swiping between screens loops from one end to the other.</li>
       <li><strong>Workspace backgrounds outside the launcher</strong>Set the launcher’s live wallpaper to see the current workspace background when opening and closing apps, in recent apps and on the lock screen too.</li>
       <li><strong>Dock with more pages</strong>Choose “Pages” or “Scroll sideways” in the dock maker to put as many apps in the dock as you like and swipe left or right to reach them. You can also pick the shape and colours of the page indicator.</li>
       <li><strong>Hide the dock</strong>Show the dock all the time, don’t show it at all, or keep it hidden until you need it. Swipe inward from its edge of the screen, or use a gesture you assigned, to bring it out. You can also choose whether it slides the home screen aside or appears on top.</li>
       <li><strong>Screens on every side</strong>Put the app drawer, files, widgets and frequent apps on the swipe direction you like.</li>
-      <li><strong>Built-in widgets</strong>Clock, weather, calendar (holidays and anniversaries), screen time, device resources, now playing media (play, pause, skip and seek; also as single parts such as album art or playback position, and as a background animation that changes with the genre of the song), HTML (shows a web page you choose, or HTML and iframes you write) and more.</li>
       <li><strong>Widgets you make</strong>Combine widgets and images in grids, stacks and canvases, then save and share them as custom widgets.</li>
-      <li><strong>Themes</strong>Install themes from the official list, a URL or a ZIP file, and use a different one per workspace. Themes can also switch automatically between a light and a dark one with the device's dark mode. Choose “Don't use a theme” to go back to the look you had before applying one.</li>
       <li><strong>Work profile and private space</strong>Apps in your work profile and private space appear in the drawer, filtered by Personal, Work or Private. Pause work apps or lock your private space right from the drawer.</li>
       <li><strong>App search</strong>Drawer search finds apps by word starts, initials (“gm” for Google Maps) and small typos, and matches Japanese names whether you type hiragana, katakana or romaji. The best matches come first, and Enter opens the top one.</li>
-      <li><strong>Drawer sorting</strong>Sort the drawer by name (A–Z or Z–A), by “Most used” (apps you open most from this launcher) or by “Recently installed”. You can also split it by category.</li>
-      <li><strong>Settings search</strong>Type in “Search settings” at the top of the launcher settings menu to find a setting by its name or by related words (“dark” finds Color mode, “dock” finds Main screen). Case doesn’t matter, and each result shows where it lives, such as “Appearance › Icons”. Pick one to open its page, scrolled to the setting and briefly highlighted.</li>
-      <li><strong>Universal search</strong>The same search box also finds app shortcuts, contacts, device settings (Wi-Fi, Bluetooth and more), web search (with the search engine of your choice) and the Play Store, and shows the answer when you type a calculation. Choose what it shows under “Apps › Search › What to show in search” in settings; contacts appear only if you allow it.</li>
       <li><strong>Seven languages</strong>Use it in English, Japanese, Chinese (Simplified), Korean, Spanish, Portuguese or Hindi. It follows the device language, and on Android 13 or later you can pick a language for this app alone in the device settings. Japanese calendar parts and formats (rokuyō, traditional month names, Japanese era years) can be chosen when the language is Japanese.</li>
-      <li><strong>Landscape, tablets and foldables</strong>Choose under “Controls › Navigation and orientation › Screen orientation” in settings whether the home screen stays in portrait or rotates with the device. Portrait and landscape can each have their own layout, with the dock at the bottom, top, left or right.</li>
       <li><strong>Hide apps</strong>Hide apps you don’t use from the long-press menu in the drawer. Unhide them in settings, or let them show up only when you search.</li>
       <li><strong>Lock apps and folders</strong>Long-press an app or folder and choose “Lock” to ask for your fingerprint, face or screen lock before it opens. You can choose how long it stays unlocked afterwards. The lock only works when opening from this launcher.</li>
       <li><strong>Rename apps</strong>Long-press an app and choose “Rename app” to change the name shown on the home screen, dock and drawer. Search finds it by the new name or the original one, and clearing the name brings the original back.</li>
       <li><strong>Swipe and double-tap on icons</strong>Long-press an icon on the home screen or dock and choose “Swipe &amp; double-tap” to give it actions for swiping up, swiping down and double-tapping, such as opening another app, pulling down notifications or locking the screen.</li>
       <li><strong>Add new apps to the home screen</strong>Turn on “Apps › Placement and visibility › Place new apps automatically” in settings to place apps you install in a free cell on the screen you are viewing (app updates are not added).</li>
-      <li><strong>Icons</strong>Use icon packs (Nova / ADW format) or generated icons with matching colours and shapes. For apps whose icons cannot be generated automatically (such as older-style icons), pick from previews made by extracting the foreground or the artwork; “Automatic” creates them all at once with the best method for each app. Long-press any app or shortcut and choose “Change icon” to use your own image.</li>
       <li><strong>Snapshots</strong>Keep your whole setup and layout, restore it at any time, or move it to another device. With Pro, back up automatically every day or week to a folder you choose (such as one synced to the cloud).</li>
       <li><strong>Switch from Nova Launcher, Lawnchair or Smart Launcher</strong>Import the apps, shortcuts, folders, widgets and dock of your home screen from a Nova Launcher, Lawnchair or Smart Launcher backup.</li>
     </ul>
