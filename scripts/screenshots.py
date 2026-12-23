@@ -148,16 +148,19 @@ class Device:
                 raise SystemExit(f"{words!r} did not appear")
             time.sleep(0.5)
 
-    def swipe(self, points: str, words: str, shown: bool = True):
-        """Swipes until the words are on the screen (or gone); a busy emulator misses some swipes."""
+    def swipe(self, points: str, words: str):
+        """Swipes until the words are on the screen; a busy emulator misses some swipes, or takes them for a tap."""
         for _ in range(8):
+            if APP not in self.sh("dumpsys window | grep mCurrentFocus"):
+                self.sh("input keyevent BACK")  # out of the app that the tap opened
+                time.sleep(4)
             self.sh(f"input swipe {points} 300")
             for _ in range(5):  # one swipe too many would move what has come up
                 time.sleep(4)
                 texts = [text for text, _ in self.texts()]
-                if texts and (words in texts) == shown:
+                if words in texts:
                     return
-        raise SystemExit(f"swiping {points} did not {'show' if shown else 'hide'} {words!r}")
+        raise SystemExit(f"swiping {points} did not show {words!r}")
 
     def set_clock(self):
         self.sh(f"settings put global auto_time 0; date $(date +%m%d){CLOCK.replace(':', '')} >/dev/null")
@@ -407,7 +410,7 @@ def capture(device: Device, base: dict, lang: str):
     device.tap(fun)
     time.sleep(3)
     device.save(lang, "tabs")
-    device.swipe("900 300 150 300", tab, shown=False)
+    device.swipe("900 300 150 300", words["clock_mini_calendar_next_month"])
     device.save(lang, "widgets")
     device.swipe("540 2083 540 1500", words["settings_item_workspace_manager"])  # up from the dock's handle
     time.sleep(5)
@@ -441,8 +444,10 @@ def capture(device: Device, base: dict, lang: str):
 
 def prepare(device: Device):
     """Makes the emulator patient (a busy computer must not stop the apps) and quiet."""
-    device.adb("root")
-    device.adb("wait-for-device")
+    while device.sh("id -u").strip() != "0":
+        subprocess.run([ADB, "-s", device.serial, "root"], stdout=subprocess.DEVNULL)  # fails now and then right after the start
+        time.sleep(5)
+        device.adb("wait-for-device")
     if not device.sh("getprop ro.hw_timeout_multiplier").strip():
         device.sh("setprop ro.hw_timeout_multiplier 20; setprop sys.boot_completed 0; stop; start")
         while device.sh("getprop sys.boot_completed").strip() != "1":
