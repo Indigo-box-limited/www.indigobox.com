@@ -8,8 +8,8 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 |---|---|
 | `index.html` | トップ。Indigo Box の紹介と、各アプリ (アイコン・名前・一行の説明) へのリンク (`_includes/app-list.html`) |
 | `contact.html` | お問い合わせ (会社のもの。Indigo Launcher のフィードバックの送り方へのリンクも) |
-| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版の比較表 |
-| `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・APK 版の手動更新と Play プロテクトの警告) |
+| `apps/indigo-launcher/index.html` | Indigo Launcher の紹介・機能と、無料版・Pro 版・APK 版 (支援者向け) の比較表 |
+| `apps/indigo-launcher/faq.html` | 使い方・FAQ (権限が要る理由・Google との連携・支援者向けの APK 版の入手・支援をやめたあと・手動更新と Play プロテクトの警告) |
 | `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
 | `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
 | `international/<言語>/` | 上の 6 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
@@ -23,7 +23,7 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
-| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか |
+| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか、APK 版を支援者向けと書いているか |
 | `Gemfile` | 手元でビルドするための `github-pages` gem (GitHub Pages と同じ版の Jekyll とプラグイン) |
 
 ## ページの直し方
@@ -83,7 +83,9 @@ docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp -e BUNDLE_PATH=/site/vendor/bu
 python3 scripts/check.py
 ```
 
-Indigo Launcher のページの「入手する」は、配信を始めたら Google Play と APK の入手先に書き換える。
+Indigo Launcher のページの「入手する」は、配信を始めたら Google Play の入手先に書き換える。
+
+APK 版は、プロジェクトを定期的に支援してくれる人だけに配る (一般には配らない)。だれでも入手できると読める説明を書かず、APK の入手先も載せない。見返りがあるので「寄付」ではなく「支援」と書く。支援のページは今は「準備中」とし、配布のサービスが決まったら「入手する」と FAQ の「APK 版を入手するには」(`#sideload-support`) に全言語でリンクを入れ、`scripts/check.py` の `check_apk_supporters` から「準備中」の検査を外す。
 
 ## プライバシー ポリシーの元
 
