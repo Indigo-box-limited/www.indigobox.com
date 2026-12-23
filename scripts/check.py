@@ -6,13 +6,17 @@ site navigation as the other pages of their language (and the app pages the same
 navigation), carry the AI translation note when translated, have no broken internal links (also
 in subfolders, with their #anchors, and none through a redirect), and no placeholder or
 unrendered Liquid is left. The top page links to every app with its icon, which is the
-launcher's icon (exported by scripts/app_icon.py). Also checks the redirects from the old URLs
+launcher's icon (exported by scripts/app_icon.py). The top page and the app's page show the app's
+screenshots (taken by scripts/screenshots.py) in the page's language, with an alt text in that
+language, their real size, and light files. Also checks the redirects from the old URLs
 (the pages that moved under apps/, and the old English /en/), the language picker script
 (assets/lang.js, tested with Node), that the sources use the layout, and that the site
 languages are the launcher's languages (its res/values-*/strings.xml). The places of the
 launcher's settings ("Appearance › Icons") must be real paths of the launcher's settings menu
-(its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left. The file the
-launcher reads to find a new version (updates.json) must be readable by it.
+(its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
+The APK edition is only for the project's supporters: the app pages must say so wherever they
+tell about getting it, and call it support, not a donation.
+The file the launcher reads to find a new version (updates.json) must be readable by it.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
@@ -52,6 +56,16 @@ UPDATES = "apps/indigo-launcher/updates.json"
 GET_PAGE, GET_ID = "apps/indigo-launcher/index.html", "get"
 # The icon of each app on the top page, and the launcher's icon it is exported from
 APP_ICONS = {"indigo-launcher": "assets/apps/indigo-launcher.svg"}
+# The screenshots of each page, in order: assets/screenshots/<app>/<lang>/<name>.webp
+SCREENSHOTS = {
+    "index.html": ["home", "widgets", "theme"],
+    "apps/indigo-launcher/index.html": [
+        "home", "tabs", "workspaces", "widgets", "theme", "drawer", "settings", "search", "landscape", "icons",
+    ],
+}
+SCREENSHOT_DIR = "assets/screenshots/indigo-launcher"
+SCREENSHOT_MAX = 100 * 1024  # bytes of one image
+SCREENSHOTS_MAX = 700 * 1024  # bytes of all the images of a page
 # (folder, lang) of every language. Japanese is the original at the top; the others are translations.
 LANGS = (
     ("", "ja"),
@@ -89,6 +103,24 @@ OLD_SETTINGS = {
     "pt": ["Telas", "Gerenciar", "Apps novos"],
     "hi": ["स्क्रीन", "मैनेज करें", "नए ऐप"],
 }
+# Words the launcher does not use in its strings.xml, and the launcher's word for each
+OFF_TERMS = {
+    "pt": {"aparelho": "dispositivo"},
+    "hi": {"वर्कस्पेस मैनेजर": "वर्कस्पेस प्रबंधन"},
+}
+# The APK edition is only for the people who support the project regularly. In each language:
+# (the word for supporters, "in preparation", the words for a donation, which must not be used)
+SUPPORT_WORDS = {
+    "ja": ("支援", "準備中", "寄付|寄附|募金"),
+    "en": ("supporter", "in preparation", r"\bdonat"),
+    "zh-CN": ("支持者", "准备中", "捐"),
+    "ko": ("후원", "준비 중", "기부"),
+    "es": ("apoya", "en preparación", r"\bdona(?:r|ción|ciones|tivos?|ntes?)\b"),
+    "pt": ("apoia", "em preparação", r"\bdoa(?:r|ção|ções|dor|dores)\b"),
+    "hi": ("समर्थक", "तैयारी", r"(?<!\S)(?:दान|चंदा)(?!\S)"),
+}
+# The questions about the APK edition in the FAQ (id of each <details>)
+APK_QUESTIONS = ["sideload-support", "sideload-end", "sideload-update", "sideload-protect", "sideload-both"]
 QUOTED = re.compile(r"[「“]([^「」“”]*)[」”]")
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
 # Files of the repository that must not be published
@@ -121,7 +153,7 @@ def target(path: Path, href: str) -> Path:
 
 
 def is_redirect(path: Path) -> bool:
-    return path.is_file() and bool(REFRESH.search(path.read_text(encoding="utf-8")))
+    return path.suffix == ".html" and path.is_file() and bool(REFRESH.search(path.read_text(encoding="utf-8")))
 
 
 class Page(HTMLParser):
@@ -136,6 +168,7 @@ class Page(HTMLParser):
         self.current = []  # href of the nav items marked aria-current="page"
         self.ids = set()  # id of every element (the targets of #anchors)
         self.images = []  # src of <img>
+        self.shots = []  # attributes of each <img> of a screenshot
         self.brand = []  # href of the header's brand link
         self.scripts = []  # src of <script>
         self.auto_lang = False  # the page asks assets/lang.js to pick the reader's language
@@ -158,6 +191,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "img" and attrs.get("src"):
             self.images.append(attrs["src"])
+            if "/screenshots/" in attrs["src"]:
+                self.shots.append(attrs)
         if tag == "html":
             self.lang = attrs.get("lang")
         elif tag == "title":
@@ -331,6 +366,120 @@ def check_settings_paths(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU) -
                     problems.append(f"{folder}{page}: should give the settings path {paths[name]!r}")
             if page.endswith("/faq.html") and strings["settings_search_hint"] not in quoted:
                 problems.append(f"{folder}{page}: should tell about {strings['settings_search_hint']!r}")
+    return problems
+
+
+def webp_size(data: bytes) -> tuple[int, int] | None:
+    """The width and height of a WebP image, or None if it is not one."""
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        return None
+    if data[12:16] == b"VP8 ":
+        return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+    if data[12:16] == b"VP8L":
+        bits = int.from_bytes(data[21:25], "little")
+        return (bits & 0x3FFF) + 1, (bits >> 14 & 0x3FFF) + 1
+    if data[12:16] == b"VP8X":
+        return int.from_bytes(data[24:27], "little") + 1, int.from_bytes(data[27:30], "little") + 1
+    return None
+
+
+def check_screenshots(site: Path = SITE) -> list[str]:
+    """The pages show the app in their own language, with an alt text, and the images are light."""
+    problems = []
+    alts = {}  # (page, name of the image) → alt → the first language with it
+    used = set()
+    for folder, lang in LANGS:
+        for page in PAGES:
+            path = site / folder / page
+            if not path.is_file():
+                continue  # check_site() reports it
+            parser = Page()
+            parser.feed(path.read_text(encoding="utf-8"))
+            wanted = [f"{SCREENSHOT_DIR}/{lang.lower()}/{name}.webp" for name in SCREENSHOTS.get(page, [])]
+            found = [target(path, shot["src"]) for shot in parser.shots]
+            if found != [(site / src).resolve() for src in wanted]:
+                problems.append(f"{folder}{page}: should show the screenshots {wanted}, "
+                                f"showed {[shot['src'] for shot in parser.shots]}")
+            total = 0
+            for index, (shot, image) in enumerate(zip(parser.shots, found)):
+                name = f"{folder}{page}: {shot['src']}"
+                alt = (shot.get("alt") or "").strip()
+                if not alt:
+                    problems.append(f"{name}: no alt text")
+                same = alts.setdefault((page, image.stem), {}).setdefault(alt, lang)
+                if alt and same != lang:
+                    problems.append(f"{name}: the alt text is the same as in {same}")
+                if (shot.get("loading") == "lazy") != (index > 0):
+                    problems.append(f"{name}: only the images after the first should have loading=lazy")
+                if not image.is_file():
+                    problems.append(f"{name}: no such image (take it with scripts/screenshots.py)")
+                    continue
+                used.add(image)
+                data = image.read_bytes()
+                size = webp_size(data)
+                if size is None or (shot.get("width"), shot.get("height")) != tuple(map(str, size)):
+                    problems.append(f"{name}: width and height should be those of the WebP image {size}")
+                total += len(data)
+                if len(data) > SCREENSHOT_MAX:
+                    problems.append(f"{name}: {len(data) // 1024} KB is too heavy (up to {SCREENSHOT_MAX // 1024} KB)")
+            if total > SCREENSHOTS_MAX:
+                problems.append(f"{folder}{page}: {total // 1024} KB of screenshots (up to {SCREENSHOTS_MAX // 1024} KB)")
+    for image in (site / SCREENSHOT_DIR).rglob("*.*"):
+        if image.resolve() not in used:
+            problems.append(f"{image.relative_to(site)}: no page shows it")
+    return problems
+
+
+def check_terms(site: Path = SITE) -> list[str]:
+    """The built pages, with their alt texts, use the launcher's words."""
+    problems = []
+    for folder, lang in LANGS:
+        for page in PAGES:
+            path = site / folder / page
+            if not path.is_file():
+                continue  # check_site() reports it
+            text = path.read_text(encoding="utf-8").lower()
+            for word, term in OFF_TERMS.get(lang, {}).items():
+                if word in text:
+                    problems.append(f"{folder}{page}: {word!r} should be {term!r}, as in the launcher")
+    return problems
+
+
+def plain(html: str) -> str:
+    """The text of a piece of HTML, without its tags."""
+    return re.sub(r"<[^>]+>", "", html)
+
+
+def check_apk_supporters() -> list[str]:
+    """The app pages offer the APK edition only to the project's supporters."""
+    problems = []
+    for folder, lang in LANGS:
+        supporters, preparing, donation = SUPPORT_WORDS[lang]
+        index, faq = (f"{folder}apps/indigo-launcher/{page}" for page in ("index.html", "faq.html"))
+        texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in (index, faq) if (ROOT / name).is_file()}
+        for name, text in texts.items():
+            if found := re.search(donation, plain(text), re.I):
+                problems.append(f"{name}: says {found.group(0)!r}; the APK edition is for support, not a donation")
+        if index in texts:
+            parts = re.findall(r"<(?:p|h2|th)\b[^>]*>(.*?)</(?:p|h2|th)>", texts[index], re.S)
+            for part in map(plain, parts):
+                if "APK" in part and supporters not in part.lower():
+                    problems.append(f"{index}: should say the APK is for supporters ({supporters!r}): {part!r}")
+            if 'href="faq.html#sideload-support"' not in texts[index]:
+                problems.append(f"{index}: should link to faq.html#sideload-support (how to get the APK)")
+        if faq in texts:
+            heading = re.search(r'<h2 id="sideload">(.*?)</h2>', texts[faq])
+            if not heading or supporters not in heading.group(1).lower():
+                problems.append(f"{faq}: the heading of the APK edition should name supporters ({supporters!r})")
+            for question in APK_QUESTIONS:
+                part = re.search(rf'<details id="{question}">(.*?)</details>', texts[faq], re.S)
+                answer = part and re.search(r"<p>.*</p>", part.group(1), re.S)
+                if not answer:
+                    problems.append(f"{faq}: no question about the APK edition with id={question!r}")
+                elif supporters not in plain(answer.group(0)).lower():
+                    problems.append(f"{faq}: #{question} should name supporters ({supporters!r})")
+                elif question == "sideload-support" and preparing not in plain(answer.group(0)).lower():
+                    problems.append(f"{faq}: #{question} should say it is {preparing!r} (no support page yet)")
     return problems
 
 
@@ -579,7 +728,8 @@ def check_site() -> list[str]:
 
 
 def check() -> list[str]:
-    return check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_site()
+    return (check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
+            + check_site() + check_screenshots() + check_terms())
 
 
 if __name__ == "__main__":

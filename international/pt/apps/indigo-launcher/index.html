@@ -3,45 +3,77 @@ title: "Indigo Launcher — uma tela inicial que você mesmo monta"
 description: "Um app de tela inicial para Android que você molda com abas de apps, espaços de trabalho e widgets feitos por você."
 ---
 
-  <div class="wrap hero">
-    <h1>Sua tela inicial, do seu jeito.</h1>
-    <p>O Indigo Launcher é um app de tela inicial para Android que você monta com abas de apps, espaços de trabalho e widgets criados por você. Sem anúncios e sem análise de uso.</p>
+  <div class="wrap hero hero-shot">
+    <div>
+      <h1>Sua tela inicial, do seu jeito.</h1>
+      <p>O Indigo Launcher é um app de tela inicial para Android que você monta com abas de apps, espaços de trabalho e widgets criados por você. Sem anúncios e sem análise de uso.</p>
+    </div>
+    {% include screenshot.html name="home" eager=true %}
   </div>
   <main class="wrap">
     <h2>O que ele faz</h2>
+    <ul class="showcase">
+      <li>
+        {% include screenshot.html name="tabs" %}
+        <div><strong>Apps em abas</strong>Organize os apps em painéis com abas e troque deslizando ou tocando em uma aba. Também há pastas.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="workspaces" %}
+        <div><strong>Espaços de trabalho e telas</strong>Crie telas iniciais separadas para o trabalho, o fim de semana e mais, e alterne pela alça do dock. Nas configurações de gestos, você pode mudar o que acontece ao deslizar a alça para cima. O espaço de trabalho e a tela definidos como principais aparecem quando o launcher é iniciado. Você também pode escolher o que o botão de início faz conforme onde o pressiona. Nas configurações, o “Gerenciador de espaços de trabalho” mostra uma prévia de cada tela principal para adicionar, excluir, definir como principal e escolher temas em um só lugar. As telas de cada espaço de trabalho também aparecem em prévia para adicionar, excluir e arrastar para reordenar. Você também pode atribuir gestos para abrir o gerenciador, ir para a tela principal ou passar para o espaço de trabalho ou a tela seguinte ou anterior. Você também pode definir, para cada espaço de trabalho, se deslizar entre telas repete de uma ponta à outra.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="widgets" %}
+        <div><strong>Widgets integrados</strong>Relógio, clima, calendário (feriados e datas comemorativas), tempo de tela, recursos do dispositivo, mídia em reprodução (reproduzir, pausar, pular e avançar; também em peças avulsas, como a capa do álbum ou a posição da reprodução, e como animação de fundo que muda conforme o gênero da música), HTML (mostra a página da web que você escolher, ou o HTML e os iframes que você escrever) e mais.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="theme" %}
+        <div><strong>Temas</strong>Instale temas da lista oficial, de uma URL ou de um arquivo ZIP, e use um diferente em cada espaço de trabalho. Os temas também podem alternar sozinhos entre um claro e um escuro com o modo escuro do dispositivo. Escolha “Não usar tema” para voltar à aparência que você tinha antes de aplicar um.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="drawer" %}
+        <div><strong>Ordem da gaveta</strong>Ordene a gaveta por nome (A–Z ou Z–A), por “Mais usados” (os apps que você mais abre neste launcher) ou por “Instalados recentemente”. Você também pode dividi-la por categoria.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="settings" %}
+        <div><strong>Pesquisa de configurações</strong>Digite em “Pesquisar configurações”, no alto do menu de configurações do launcher, para encontrar uma configuração pelo nome ou por palavras relacionadas (“escuro” encontra o modo de cor, “dock” a tela principal). Maiúsculas e minúsculas não importam, e cada resultado mostra onde fica, como “Aparência › Ícones”. Escolha um para abrir a página, rolada até a configuração e destacada por um instante.</div>
+      </li>
+      <li>
+        {% include screenshot.html name="search" %}
+        <div><strong>Pesquisa universal</strong>A mesma caixa de pesquisa também encontra atalhos de apps, contatos, configurações do dispositivo (Wi-Fi, Bluetooth e mais), pesquisa na web (com o buscador que você escolher) e a Play Store, e mostra o resultado quando você digita uma conta. Escolha o que ela mostra em “Apps › Pesquisa › O que mostrar na pesquisa” nas configurações; os contatos só aparecem se você permitir.</div>
+      </li>
+      <li class="full wide">
+        {% include screenshot.html name="landscape" %}
+        <div><strong>Paisagem, tablets e dobráveis</strong>Escolha em “Controles › Navegação e orientação › Orientação da tela” nas configurações se a tela inicial fica em retrato ou gira com o dispositivo. Retrato e paisagem podem ter cada um seu próprio layout, com o dock embaixo, em cima, à esquerda ou à direita.</div>
+      </li>
+      <li class="full">
+        {% include screenshot.html name="icons" %}
+        <div><strong>Ícones</strong>Use pacotes de ícones (formato Nova / ADW) ou ícones gerados com cores e formas combinando. Para apps cujos ícones não podem ser gerados automaticamente (como ícones de estilo antigo), escolha entre prévias feitas extraindo o primeiro plano ou a arte; “Automático” cria todos de uma vez com o melhor método para cada app. Toque e segure qualquer app ou atalho e escolha “Mudar ícone” para usar sua própria imagem.</div>
+      </li>
+    </ul>
     <ul class="features">
-      <li><strong>Apps em abas</strong>Organize os apps em painéis com abas e troque deslizando ou tocando em uma aba. Também há pastas.</li>
-      <li><strong>Espaços de trabalho e telas</strong>Crie telas iniciais separadas para o trabalho, o fim de semana e mais, e alterne pela alça do dock. Nas configurações de gestos, você pode mudar o que acontece ao deslizar a alça para cima. O espaço de trabalho e a tela definidos como principais aparecem quando o launcher é iniciado. Você também pode escolher o que o botão de início faz conforme onde o pressiona. Nas configurações, o “Gerenciador de espaços de trabalho” mostra uma prévia de cada tela principal para adicionar, excluir, definir como principal e escolher temas em um só lugar. As telas de cada espaço de trabalho também aparecem em prévia para adicionar, excluir e arrastar para reordenar. Você também pode atribuir gestos para abrir o gerenciador, ir para a tela principal ou passar para o espaço de trabalho ou a tela seguinte ou anterior. Você também pode definir, para cada espaço de trabalho, se deslizar entre telas repete de uma ponta à outra.</li>
       <li><strong>Fundos dos espaços de trabalho fora do launcher</strong>Configure o papel de parede animado do launcher para ver o fundo do espaço de trabalho atual também ao abrir e fechar apps, nos apps recentes e na tela de bloqueio.</li>
       <li><strong>Dock com mais páginas</strong>Escolha “Páginas” ou “Rolar para o lado” no criador do dock para colocar quantos apps quiser no dock e alcançá-los deslizando para a esquerda ou a direita. Você também pode escolher a forma e as cores do indicador de página.</li>
       <li><strong>Ocultar o dock</strong>Mostre o dock o tempo todo, não o mostre ou mantenha-o oculto até precisar dele. Para trazê-lo, deslize para dentro a partir da borda dele na tela ou use um gesto que você atribuiu. Você também pode escolher se ele desloca a tela inicial ou aparece sobreposto.</li>
       <li><strong>Telas em todos os lados</strong>Coloque a gaveta de apps, os arquivos, os widgets e os apps frequentes na direção de deslize que preferir.</li>
-      <li><strong>Widgets integrados</strong>Relógio, clima (com alertas da Agência Meteorológica do Japão, no Japão), calendário (feriados e datas comemorativas), tempo de tela, recursos do dispositivo, mídia em reprodução (reproduzir, pausar, pular e avançar; também em peças avulsas, como a capa do álbum ou a posição da reprodução, e como animação de fundo que muda conforme o gênero da música), HTML (mostra a página da web que você escolher, ou o HTML e os iframes que você escrever) e mais.</li>
       <li><strong>Widgets feitos por você</strong>Combine widgets e imagens em grades, pilhas e telas livres, e salve e compartilhe como widgets personalizados.</li>
-      <li><strong>Temas</strong>Instale temas da lista oficial, de uma URL ou de um arquivo ZIP, e use um diferente em cada espaço de trabalho. Os temas também podem alternar sozinhos entre um claro e um escuro com o modo escuro do dispositivo. Escolha “Não usar tema” para voltar à aparência que você tinha antes de aplicar um.</li>
       <li><strong>Perfil de trabalho e espaço privado</strong>Os apps do perfil de trabalho e do espaço privado aparecem na gaveta, filtrados por Pessoal, Trabalho ou Privado. Pause os apps de trabalho ou bloqueie o espaço privado direto da gaveta.</li>
       <li><strong>Pesquisa de apps</strong>A pesquisa da gaveta encontra apps pelo início das palavras, pelas iniciais (“gm” para Google Maps) e com pequenos erros de digitação, e reconhece nomes em japonês digitados em hiragana, katakana ou romaji. Os melhores resultados vêm primeiro, e Enter abre o primeiro.</li>
-      <li><strong>Ordem da gaveta</strong>Ordene a gaveta por nome (A–Z ou Z–A), por “Mais usados” (os apps que você mais abre neste launcher) ou por “Instalados recentemente”. Você também pode dividi-la por categoria.</li>
-      <li><strong>Pesquisa de configurações</strong>Digite em “Pesquisar configurações”, no alto do menu de configurações do launcher, para encontrar uma configuração pelo nome ou por palavras relacionadas (“escuro” encontra o modo de cor, “dock” a tela principal). Maiúsculas e minúsculas não importam, e cada resultado mostra onde fica, como “Aparência › Ícones”. Escolha um para abrir a página, rolada até a configuração e destacada por um instante.</li>
-      <li><strong>Pesquisa universal</strong>A mesma caixa de pesquisa também encontra atalhos de apps, contatos, configurações do dispositivo (Wi-Fi, Bluetooth e mais), pesquisa na web (com o buscador que você escolher) e a Play Store, e mostra o resultado quando você digita uma conta. Escolha o que ela mostra em “Apps › Pesquisa › O que mostrar na pesquisa” nas configurações; os contatos só aparecem se você permitir.</li>
       <li><strong>Sete idiomas</strong>Use em inglês, japonês, chinês (simplificado), coreano, espanhol, português ou hindi. Ele segue o idioma do dispositivo e, no Android 13 ou mais recente, você pode escolher um idioma só para este app nas configurações do dispositivo. As peças e formatos do calendário japonês (rokuyō, nomes tradicionais dos meses, anos da era japonesa) só podem ser escolhidos quando o idioma é japonês.</li>
-      <li><strong>Paisagem, tablets e dobráveis</strong>Escolha em “Controles › Navegação e orientação › Orientação da tela” nas configurações se a tela inicial fica em retrato ou gira com o dispositivo. Retrato e paisagem podem ter cada um seu próprio layout, com o dock embaixo, em cima, à esquerda ou à direita.</li>
       <li><strong>Ocultar apps</strong>Oculte os apps que você não usa pelo menu de toque longo da gaveta. Reexiba-os nas configurações ou deixe que apareçam só na pesquisa.</li>
       <li><strong>Bloquear apps e pastas</strong>Toque e segure um app ou pasta e escolha “Bloquear” para pedir sua impressão digital, rosto ou bloqueio de tela antes de abrir. Você pode escolher por quanto tempo ele fica desbloqueado depois. O bloqueio só funciona ao abrir por este launcher.</li>
       <li><strong>Renomear apps</strong>Toque e segure um app e escolha “Renomear app” para mudar o nome mostrado na tela inicial, no dock e na gaveta. A pesquisa o encontra pelo nome novo ou pelo original, e apagar o nome traz o original de volta.</li>
       <li><strong>Deslizar e toque duplo nos ícones</strong>Toque e segure um ícone na tela inicial ou no dock e escolha “Deslizar e toque duplo” para dar a ele ações ao deslizar para cima, deslizar para baixo e tocar duas vezes, como abrir outro app, abrir as notificações ou bloquear a tela.</li>
       <li><strong>Adicionar apps novos à tela inicial</strong>Ative “Apps › Posicionamento e visibilidade › Posicionar apps novos automaticamente” nas configurações para colocar os apps que você instalar em uma célula livre da tela que está vendo (atualizações de apps não são adicionadas).</li>
-      <li><strong>Ícones</strong>Use pacotes de ícones (formato Nova / ADW) ou ícones gerados com cores e formas combinando. Para apps cujos ícones não podem ser gerados automaticamente (como ícones de estilo antigo), escolha entre prévias feitas extraindo o primeiro plano ou a arte; “Automático” cria todos de uma vez com o melhor método para cada app. Toque e segure qualquer app ou atalho e escolha “Mudar ícone” para usar sua própria imagem.</li>
       <li><strong>Snapshots</strong>Guarde toda a sua configuração e layout, restaure quando quiser ou leve para outro dispositivo. Com o Pro, faça backup automático todo dia ou toda semana em uma pasta que você escolher (como uma sincronizada com a nuvem).</li>
       <li><strong>Mude do Nova Launcher, Lawnchair ou Smart Launcher</strong>Importe os apps, atalhos, pastas, widgets e o dock da sua tela inicial de um backup do Nova Launcher, Lawnchair ou Smart Launcher.</li>
     </ul>
 
-    <h2>Edições gratuita, Pro e APK</h2>
-    <p>A edição do Google Play é gratuita, com o Pro disponível como compra única no app. A edição APK sempre tem todos os recursos Pro.</p>
+    <h2>Edições gratuita, Pro e APK para quem apoia o projeto</h2>
+    <p>A edição do Google Play é gratuita, com o Pro disponível como compra única no app. A edição APK é só para quem apoia o projeto regularmente e sempre tem todos os recursos Pro (<a href="faq.html#sideload-support">como apoiar</a>).</p>
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>Recurso</th><th>Gratuita (Google Play)</th><th>Pro (Google Play)</th><th>APK</th></tr>
+          <tr><th>Recurso</th><th>Gratuita (Google Play)</th><th>Pro (Google Play)</th><th>APK (só para quem apoia o projeto)</th></tr>
         </thead>
         <tbody>
           <tr><td>Abas, dock, espaços de trabalho, widgets integrados</td><td>Sim</td><td>Sim</td><td>Sim</td></tr>
@@ -61,7 +93,7 @@ description: "Um app de tela inicial para Android que você molda com abas de ap
     </div>
 
     <h2 id="get">Baixar</h2>
-    <p class="note">O lançamento está em preparação. Os links para o Google Play e o APK aparecerão aqui quando for publicado.</p>
+    <p class="note">O lançamento está em preparação. O link para o Google Play aparecerá aqui quando for publicado. A edição APK é só para quem apoia o projeto; a página de apoio também está em preparação e terá um link aqui quando estiver pronta.</p>
 
     <h2>Privacidade</h2>
     <p>O Indigo Launcher nunca envia suas informações para os servidores do desenvolvedor. Ele só se comunica com serviços externos quando um recurso precisa, como o clima da sua localização atual. Veja a <a href="privacy.html">política de privacidade</a> para mais detalhes.</p>
