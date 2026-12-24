@@ -349,9 +349,6 @@ class Demo:
             "currentWorkspaceId": "main",
             "background": "IMAGE",
             "backgroundImage": self.background("main")["image"],
-            # the launcher deletes the images it thinks unused; it counts those of its made wallpapers, but not of the screens
-            "wallpapers": [{"id": name, "name": "", "screen": "HOME", "fills": {"BASE": {"image": self.background(name)["image"]}}, "parts": []}
-                           for name in WALLPAPERS],
             "homeOrientation": "FOLLOW_DEVICE",
             "landscapeDesign": self.landscape(),
             "gestures": {"DOCK_HANDLE_UP": {"type": "MANAGE_WORKSPACES"}},
