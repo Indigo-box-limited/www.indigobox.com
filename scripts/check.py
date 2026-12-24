@@ -16,11 +16,14 @@ launcher's settings ("Appearance › Icons") must be real paths of the launcher'
 (its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
 The APK edition is only for the project's supporters: the app pages must say so wherever they
 tell about getting it, and call it support, not a donation.
-The file the launcher reads to find a new version (updates.json) must be readable by it.
+The file the launcher reads to find a new version and the safety warnings (updates.json) must be
+readable by it (scripts/alerts.py checks the warnings), and every warning explained in safety.html.
 
 Build first, then run from anywhere:
   bundle exec jekyll build
   python3 scripts/check.py   (exits 1 and prints problems on failure)
+The launcher is the sibling folder flexible-launcher, or the one in INDIGO_LAUNCHER_DIR. Without
+it, what could not be compared is printed as "skipped: ..." (that alone is not a failure).
 """
 import importlib.util
 import json
@@ -32,12 +35,15 @@ from html.parser import HTMLParser
 from pathlib import Path
 from xml.etree import ElementTree
 
+import alerts
+import launcher
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
 SITE_URL = "https://www.indigobox.co.nz"
 # The apps that have pages under apps/<slug>/ (the same as _data/apps.yml)
 APPS = ["indigo-launcher"]
-APP_PAGES = ["index.html", "faq.html", "changes.html", "privacy.html", "feedback.html"]
+APP_PAGES = ["index.html", "faq.html", "changes.html", "safety.html", "privacy.html", "feedback.html"]
 # The pages of the site itself (Indigo Box); their titles name Indigo Box
 SITE_PAGES = ["index.html", "contact.html"]
 # Every page of a language, by its path from the language's folder
@@ -52,6 +58,8 @@ MOVED = {page: f"apps/indigo-launcher/{page}" for page in ("faq.html", "privacy.
 PRIVACY = "apps/indigo-launcher/privacy.html"
 # The file the APK edition of the launcher reads to find a new version (its SiteUpdates.kt)
 UPDATES = "apps/indigo-launcher/updates.json"
+# The page that explains the safety warnings; the launcher opens it at #<id of the alert>
+SAFETY = "apps/indigo-launcher/safety.html"
 # Where the launcher opens the page to get the new APK: an id in the page of every language
 GET_PAGE, GET_ID = "apps/indigo-launcher/index.html", "get"
 # The icon of each app on the top page, and the launcher's icon it is exported from
@@ -79,10 +87,12 @@ LANGS = (
 ORIGINAL = "ja"
 # The old English pages (en/), which now only redirect to international/en/
 OLD_EN = ("en/", "international/en/")
-# The launcher's resources (the sibling repository), to compare the languages with
-LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
+# The launcher's resources, to compare the languages with
+LAUNCHER_RES = launcher.RES
 # The launcher's settings menu: categories → pages → items, with the string resource of each name
 LAUNCHER_MENU = LAUNCHER_RES.parent / "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
+# The launcher's code that reads the safety warnings
+LAUNCHER_SAFETY = LAUNCHER_MENU.parent / "SafetyWarnings.kt"
 # The places of the settings each app page must give, by the names in the launcher's menu
 SETTINGS_PATHS = {
     "apps/indigo-launcher/index.html": ["ORIENTATION", "SEARCH_SOURCES", "AUTO_PLACE_NEW_APPS"],
@@ -90,6 +100,7 @@ SETTINGS_PATHS = {
         "IMPORTED_ICONS", "SNAPSHOTS", "BACKUP", "LIVE_WALLPAPER", "ORIENTATION", "HIDDEN_APPS",
         "SEARCH_HIDDEN_APPS", "LOCK", "SEARCH_SOURCES", "FEEDBACK", "UPDATES",
     ],
+    "apps/indigo-launcher/safety.html": ["UPDATES"],
     "apps/indigo-launcher/privacy.html": ["SEARCH_SOURCES", "UPDATES"],
     "apps/indigo-launcher/feedback.html": ["SUPPORT"],
 }
@@ -105,6 +116,7 @@ OLD_SETTINGS = {
 }
 # Words the launcher does not use in its strings.xml, and the launcher's word for each
 OFF_TERMS = {
+    "ko": {"작업 공간": "작업공간"},
     "pt": {"aparelho": "dispositivo"},
     "hi": {"वर्कस्पेस मैनेजर": "वर्कस्पेस प्रबंधन"},
 }
@@ -691,6 +703,13 @@ def check_updates(text: str) -> list[str]:
         page.feed((SITE / folder / GET_PAGE).read_text(encoding="utf-8"))
         if GET_ID not in page.ids:
             problems.append(f"{folder}{GET_PAGE}: no id={GET_ID!r} (the launcher opens it to get the new APK)")
+    pages = {lang.lower(): alerts.explained((SITE / folder / SAFETY).read_text(encoding="utf-8"))
+             for folder, lang in LANGS if (SITE / folder / SAFETY).is_file()}
+    problems += [f"{UPDATES}: {problem}" for problem in alerts.check_alerts(file, [lang.lower() for _, lang in LANGS], pages)]
+    if LAUNCHER_SAFETY.is_file():
+        destinations = alerts.launcher_destinations(LAUNCHER_SAFETY.read_text(encoding="utf-8"))
+        if destinations != alerts.DESTINATIONS:
+            problems.append(f"scripts/alerts.py: DESTINATIONS should be those of the launcher {destinations}")
     return problems
 
 
@@ -727,13 +746,28 @@ def check_site() -> list[str]:
     return problems + check_redirects() + check_lang_js()
 
 
+def skipped(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU, safety: Path = LAUNCHER_SAFETY) -> list[str]:
+    """What the checks could not compare, because a part of the launcher is not there."""
+    parts = (
+        (res, "the languages and the icon"),
+        (menu, "the places of the settings"),
+        (safety, "the pages the safety warnings may link to"),
+    )
+    return [f"skipped: {what} were not compared with the launcher: no {path} "
+            f"(give the launcher's folder in {launcher.VARIABLE})" for path, what in parts if not path.exists()]
+
+
 def check() -> list[str]:
-    return (check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
+    return (launcher.problems() + check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
             + check_site() + check_screenshots() + check_terms())
 
 
-if __name__ == "__main__":
+def main() -> int:
     found = check()
-    for problem in found:
-        print(problem)
-    sys.exit(1 if found else 0)
+    for line in skipped() + found:
+        print(line)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
