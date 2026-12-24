@@ -28,8 +28,10 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `_data/i18n.yml` | 共通部分の言語ごとの文言 (言語の切り替えの見出し・サイトのページのフッターの一文・翻訳の注記・プライバシー ポリシーの注記) |
 | `assets/style.css` | すべてのページで使う見た目 (端末のダークモードに合わせる) |
 | `assets/lang.js` | 言語の自動の出し分け (下の「言語の出し分け」) |
-| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、スクリーンショット (ページの言語の画像か・代替テキスト・大きさ・重さ)、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか、APK 版を支援者向けと書いているか |
-| `scripts/alerts.py`・`scripts/test_alerts.py` | `updates.json` の安全の警告の検査 (`check.py` から呼ばれる) と、そのテスト (`python3 -m unittest discover -s scripts`) |
+| `scripts/check.py` | 検査: ビルドした `_site/` の全言語の各ページ (サブフォルダのアプリのページも) の `lang`・`title` (サイトのページは Indigo Box、アプリのページはアプリの名前)・hreflang・言語の切り替え・サイトとアプリのナビ・翻訳の注記・内部リンク (`#` のアンカーの先と、転送を通るリンクがないことも)・連絡先・仮置きや Liquid の消し忘れ、トップのアプリへのリンクとアイコン、アイコンがランチャーのものと同じか、スクリーンショット (ページの言語の画像か・代替テキスト・大きさ・重さ)、古い URL (アプリの下へ移したページと `/en/`) からの転送、`assets/lang.js` の動き (Node で試す)、元のページがレイアウトを使っているか、サイトの言語がランチャー (隣の `flexible-launcher` の `res/values*/strings.xml`) の言語と同じか、書いてある設定の場所がランチャーの設定のメニューの道筋と同じか、APK 版を支援者向けと書いているか。ランチャーが見つからず照合を飛ばしたときは「skipped: …」と表示する (それだけでは失敗にしない) |
+| `scripts/launcher.py` | ランチャーのリポジトリの場所。隣の `flexible-launcher` か、環境変数 `INDIGO_LAUNCHER_DIR` で指定したフォルダ (別の名前で clone したとき。例: `INDIGO_LAUNCHER_DIR=../indigo-launcher python3 scripts/check.py`)。指定したフォルダが無ければ `check.py` は失敗する |
+| `scripts/alerts.py` | `updates.json` の安全の警告の検査 (`check.py` から呼ばれる)。文の長さはランチャーと同じく UTF-16 の単位で数える (絵文字は 2) |
+| `scripts/test_*.py` | 検査の道具のテスト (`python3 -m unittest discover -s scripts`) |
 | `Gemfile` | 手元でビルドするための `github-pages` gem (GitHub Pages と同じ版の Jekyll とプラグイン) |
 
 ## ページの直し方

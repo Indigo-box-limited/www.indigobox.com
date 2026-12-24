@@ -89,6 +89,18 @@ class AlertsTest(unittest.TestCase):
         for url in bad:
             self.assertTrue(self.changed(["links", 0, "url"], url), url)
 
+    def test_length_is_counted_as_the_launcher_does(self):
+        """The launcher counts UTF-16 units: an emoji is two."""
+        for path, longest in ((["texts", "ja", "risk"], 600), (["links", 0, "name", "ja"], 80)):
+            with self.subTest(path):
+                self.assertEqual([], self.changed(path, "x" * (longest - 2) + "😀"))
+                self.assertTrue(self.changed(path, "x" * (longest - 1) + "😀"))
+
+    def test_half_of_a_surrogate_pair_does_not_crash(self):
+        """JSON can hold it ("\\ud800")."""
+        self.assertIsNone(alerts.text_problem("\ud800", 1))
+        self.assertTrue(alerts.text_problem("\ud800" * 2, 1))
+
     def test_at_most_three_links(self):
         self.assertEqual([], self.changed(["links"], ALERT["links"] * 3))
         self.assertTrue(self.changed(["links"], ALERT["links"] * 4))

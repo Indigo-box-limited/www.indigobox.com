@@ -24,9 +24,10 @@ from xml.sax.saxutils import escape
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
+from launcher import RES
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "screenshots" / "indigo-launcher"
-RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
 ADB = Path(os.environ.get("ANDROID_HOME", Path.home() / "Android/Sdk")) / "platform-tools" / "adb"
 APP = "com.indigobox.flexiblelauncher"
 DATA = f"/data/data/{APP}"

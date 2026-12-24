@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Export the launcher's icon (its adaptive icon: the vector drawables ic_launcher_background and
-ic_launcher_foreground of the sibling flexible-launcher) to assets/apps/indigo-launcher.svg, the
+ic_launcher_foreground of the launcher, see scripts/launcher.py) to assets/apps/indigo-launcher.svg, the
 icon on the top page. scripts/check.py checks that the file is the same as a fresh export.
 
 Run after the launcher's icon changes:
@@ -10,8 +10,9 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from launcher import RES as LAUNCHER_RES
+
 ROOT = Path(__file__).resolve().parent.parent
-LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
 OUT = ROOT / "assets" / "apps" / "indigo-launcher.svg"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 LAYERS = ("ic_launcher_background", "ic_launcher_foreground")
