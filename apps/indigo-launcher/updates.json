@@ -4,5 +4,6 @@
     "versionCode": 1,
     "versionName": "0.1.0",
     "changes": "apps/indigo-launcher/changes.html"
-  }
+  },
+  "alerts": []
 }
