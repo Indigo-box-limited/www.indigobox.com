@@ -32,11 +32,16 @@ def allowed(url) -> bool:
     return any(match[1] == host and match[2].startswith(path) for host, path in DESTINATIONS)
 
 
+def utf16_length(text: str) -> int:
+    """The length as the launcher (Kotlin) counts it: characters outside the BMP, such as emoji, are two."""
+    return len(text.encode("utf-16-le", "surrogatepass")) // 2
+
+
 def text_problem(text, longest: int) -> str | None:
     if not isinstance(text, str) or not text.strip():
         return "is missing"
-    if len(text) > longest:
-        return f"is longer than {longest} characters"
+    if utf16_length(text) > longest:
+        return f"is longer than {longest} characters (an emoji counts as two)"
     if UNUSABLE.search(text) or re.search(r"</?[a-zA-Z]", text):
         return "has control characters or HTML (it is shown as plain text)"
     return None

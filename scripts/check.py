@@ -22,6 +22,8 @@ readable by it (scripts/alerts.py checks the warnings), and every warning explai
 Build first, then run from anywhere:
   bundle exec jekyll build
   python3 scripts/check.py   (exits 1 and prints problems on failure)
+The launcher is the sibling folder flexible-launcher, or the one in INDIGO_LAUNCHER_DIR. Without
+it, what could not be compared is printed as "skipped: ..." (that alone is not a failure).
 """
 import importlib.util
 import json
@@ -34,6 +36,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import alerts
+import launcher
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "_site"
@@ -84,8 +87,8 @@ LANGS = (
 ORIGINAL = "ja"
 # The old English pages (en/), which now only redirect to international/en/
 OLD_EN = ("en/", "international/en/")
-# The launcher's resources (the sibling repository), to compare the languages with
-LAUNCHER_RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
+# The launcher's resources, to compare the languages with
+LAUNCHER_RES = launcher.RES
 # The launcher's settings menu: categories → pages → items, with the string resource of each name
 LAUNCHER_MENU = LAUNCHER_RES.parent / "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
 # The launcher's code that reads the safety warnings
@@ -113,6 +116,7 @@ OLD_SETTINGS = {
 }
 # Words the launcher does not use in its strings.xml, and the launcher's word for each
 OFF_TERMS = {
+    "ko": {"작업 공간": "작업공간"},
     "pt": {"aparelho": "dispositivo"},
     "hi": {"वर्कस्पेस मैनेजर": "वर्कस्पेस प्रबंधन"},
 }
@@ -703,9 +707,9 @@ def check_updates(text: str) -> list[str]:
              for folder, lang in LANGS if (SITE / folder / SAFETY).is_file()}
     problems += [f"{UPDATES}: {problem}" for problem in alerts.check_alerts(file, [lang.lower() for _, lang in LANGS], pages)]
     if LAUNCHER_SAFETY.is_file():
-        launcher = alerts.launcher_destinations(LAUNCHER_SAFETY.read_text(encoding="utf-8"))
-        if launcher != alerts.DESTINATIONS:
-            problems.append(f"scripts/alerts.py: DESTINATIONS should be those of the launcher {launcher}")
+        destinations = alerts.launcher_destinations(LAUNCHER_SAFETY.read_text(encoding="utf-8"))
+        if destinations != alerts.DESTINATIONS:
+            problems.append(f"scripts/alerts.py: DESTINATIONS should be those of the launcher {destinations}")
     return problems
 
 
@@ -742,13 +746,28 @@ def check_site() -> list[str]:
     return problems + check_redirects() + check_lang_js()
 
 
+def skipped(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU, safety: Path = LAUNCHER_SAFETY) -> list[str]:
+    """What the checks could not compare, because a part of the launcher is not there."""
+    parts = (
+        (res, "the languages and the icon"),
+        (menu, "the places of the settings"),
+        (safety, "the pages the safety warnings may link to"),
+    )
+    return [f"skipped: {what} were not compared with the launcher: no {path} "
+            f"(give the launcher's folder in {launcher.VARIABLE})" for path, what in parts if not path.exists()]
+
+
 def check() -> list[str]:
-    return (check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
+    return (launcher.problems() + check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
             + check_site() + check_screenshots() + check_terms())
 
 
-if __name__ == "__main__":
+def main() -> int:
     found = check()
-    for problem in found:
-        print(problem)
-    sys.exit(1 if found else 0)
+    for line in skipped() + found:
+        print(line)
+    return 1 if found else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
