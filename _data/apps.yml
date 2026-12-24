@@ -40,6 +40,14 @@
       es: Novedades
       pt: Novidades
       hi: नया क्या है
+    - href: safety.html
+      ja: 安全のお知らせ
+      en: Safety notices
+      zh-CN: 安全通知
+      ko: 안전 알림
+      es: Avisos de seguridad
+      pt: Avisos de segurança
+      hi: सुरक्षा सूचनाएँ
     - href: privacy.html
       ja: プライバシー ポリシー
       en: Privacy policy

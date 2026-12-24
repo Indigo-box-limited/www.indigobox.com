@@ -24,9 +24,10 @@ from xml.sax.saxutils import escape
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
+from launcher import RES
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "screenshots" / "indigo-launcher"
-RES = ROOT.parent / "flexible-launcher" / "app" / "src" / "main" / "res"
 ADB = Path(os.environ.get("ANDROID_HOME", Path.home() / "Android/Sdk")) / "platform-tools" / "adb"
 APP = "com.indigobox.flexiblelauncher"
 DATA = f"/data/data/{APP}"
@@ -349,9 +350,6 @@ class Demo:
             "currentWorkspaceId": "main",
             "background": "IMAGE",
             "backgroundImage": self.background("main")["image"],
-            # the launcher deletes the images it thinks unused; it counts those of its made wallpapers, but not of the screens
-            "wallpapers": [{"id": name, "name": "", "screen": "HOME", "fills": {"BASE": {"image": self.background(name)["image"]}}, "parts": []}
-                           for name in WALLPAPERS],
             "homeOrientation": "FOLLOW_DEVICE",
             "landscapeDesign": self.landscape(),
             "gestures": {"DOCK_HANDLE_UP": {"type": "MANAGE_WORKSPACES"}},
