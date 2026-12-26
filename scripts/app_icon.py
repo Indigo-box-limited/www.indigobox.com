@@ -10,7 +10,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from launcher import RES as LAUNCHER_RES
+import launcher
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "apps" / "indigo-launcher.svg"
@@ -33,17 +33,26 @@ def color(argb: str) -> tuple[str, str | None]:
     return "#" + hex_[2:].upper(), None if alpha == 255 else f"{alpha / 255:.3f}".rstrip("0").rstrip(".")
 
 
-def paths(drawable: Path) -> list[str]:
+def paths(vector: Path) -> list[str]:
     """The <path> elements of a vector drawable, as SVG."""
     out = []
-    for path in ET.parse(drawable).getroot().iter("path"):
+    for path in ET.parse(vector).getroot().iter("path"):
         fill, opacity = color(path.get(ANDROID + "fillColor", "#000000"))
         extra = f' fill-opacity="{opacity}"' if opacity else ""
         out.append(f'    <path fill="{fill}"{extra} d="{path.get(ANDROID + "pathData")}"/>')
     return out
 
 
-def export(res: Path = LAUNCHER_RES) -> str:
+def drawable(layer: str, root: Path) -> Path:
+    return launcher.main_file(f"res/drawable/{layer}.xml", root)
+
+
+def missing(root: Path = launcher.ROOT) -> list[str]:
+    """The layers of the icon that no module of the launcher has."""
+    return [layer for layer in LAYERS if not drawable(layer, root).is_file()]
+
+
+def export(root: Path = launcher.ROOT) -> str:
     """The launcher's icon as SVG: the layers in order, the middle 72dp with rounded corners."""
     margin = (SIZE - SHOWN) // 2
     lines = [
@@ -54,13 +63,13 @@ def export(res: Path = LAUNCHER_RES) -> str:
         '  <g clip-path="url(#shape)">',
     ]
     for layer in LAYERS:
-        lines += paths(res / "drawable" / f"{layer}.xml")
+        lines += paths(drawable(layer, root))
     lines += ["  </g>", "</svg>", ""]
     return "\n".join(lines)
 
 
 if __name__ == "__main__":
-    if not LAUNCHER_RES.is_dir():
-        sys.exit(f"no launcher resources at {LAUNCHER_RES}")
+    if missing():
+        sys.exit(f"no {', '.join(missing())} in the launcher at {launcher.ROOT}")
     OUT.write_text(export(), encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")

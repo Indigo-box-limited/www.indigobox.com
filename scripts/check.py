@@ -11,7 +11,7 @@ screenshots (taken by scripts/screenshots.py) in the page's language, with an al
 language, their real size, and light files. Also checks the redirects from the old URLs
 (the pages that moved under apps/, and the old English /en/), the language picker script
 (assets/lang.js, tested with Node), that the sources use the layout, and that the site
-languages are the launcher's languages (its res/values-*/strings.xml). The places of the
+languages are the launcher's languages (the res/values-*/strings.xml of its modules). The places of the
 launcher's settings ("Appearance › Icons") must be real paths of the launcher's settings menu
 (its SettingsMenu.kt), in the words of the page's language, and no old menu names may be left.
 The APK edition is only for the project's supporters: the app pages must say so wherever they
@@ -33,7 +33,6 @@ import subprocess
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-from xml.etree import ElementTree
 
 import alerts
 import launcher
@@ -87,12 +86,12 @@ LANGS = (
 ORIGINAL = "ja"
 # The old English pages (en/), which now only redirect to international/en/
 OLD_EN = ("en/", "international/en/")
-# The launcher's resources, to compare the languages with
-LAUNCHER_RES = launcher.RES
 # The launcher's settings menu: categories → pages → items, with the string resource of each name
-LAUNCHER_MENU = LAUNCHER_RES.parent / "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
+LAUNCHER_MENU = "java/com/indigobox/flexiblelauncher/SettingsMenu.kt"
 # The launcher's code that reads the safety warnings
-LAUNCHER_SAFETY = LAUNCHER_MENU.parent / "SafetyWarnings.kt"
+LAUNCHER_SAFETY = "java/com/indigobox/flexiblelauncher/SafetyWarnings.kt"
+# The words of the settings search, which the FAQ must tell about
+SEARCH_HINT = "settings_search_hint"
 # The places of the settings each app page must give, by the names in the launcher's menu
 SETTINGS_PATHS = {
     "apps/indigo-launcher/index.html": ["ORIENTATION", "SEARCH_SOURCES", "AUTO_PLACE_NEW_APPS"],
@@ -254,11 +253,10 @@ class Page(HTMLParser):
             self.navs[self._nav][-1][1] += data.strip()
 
 
-def app_languages(res: Path) -> set[str]:
-    """The languages of the launcher, from its values*/strings.xml (values is English)."""
+def app_languages(root: Path) -> set[str]:
+    """The languages of the launcher, from the values*/strings.xml of its modules (values is English)."""
     langs = set()
-    for strings in res.glob("values*/strings.xml"):
-        name = strings.parent.name
+    for name in {strings.parent.name for res in launcher.resources(root) for strings in res.glob("values*/strings.xml")}:
         if name == "values":
             langs.add("en")
             continue
@@ -272,11 +270,11 @@ def app_languages(res: Path) -> set[str]:
     return langs
 
 
-def check_app_languages(res: Path = LAUNCHER_RES) -> list[str]:
-    if not res.is_dir():
+def check_app_languages(root: Path = launcher.ROOT) -> list[str]:
+    if not launcher.resources(root):
         return []  # the launcher is not checked out next to the site; nothing to compare
     site = {lang.lower() for _, lang in LANGS}
-    app = {lang.lower() for lang in app_languages(res)}
+    app = {lang.lower() for lang in app_languages(root)}
     problems = []
     for lang in sorted(app - site):
         problems.append(f"the launcher has language {lang!r}, the site does not (add international/{lang}/)")
@@ -313,13 +311,13 @@ def check_sources() -> list[str]:
     return problems
 
 
-def check_app_icons(res: Path = LAUNCHER_RES) -> list[str]:
+def check_app_icons(root: Path = launcher.ROOT) -> list[str]:
     """Each app's icon on the site is the launcher's icon, exported by scripts/app_icon.py."""
     problems = []
     for app, icon in APP_ICONS.items():
         if not (ROOT / icon).is_file():
             problems.append(f"missing icon of {app}: {icon} (export it with scripts/app_icon.py)")
-    if not res.is_dir():
+    if not launcher.resources(root):
         return problems  # the launcher is not checked out next to the site; nothing to compare
     script = ROOT / "scripts" / "app_icon.py"
     if not script.is_file():
@@ -327,39 +325,44 @@ def check_app_icons(res: Path = LAUNCHER_RES) -> list[str]:
     spec = importlib.util.spec_from_file_location("app_icon", script)
     app_icon = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(app_icon)
+    if missing := app_icon.missing(root):
+        return problems + [f"the launcher's icon layer {layer} was not found in {root}" for layer in missing]
     icon = ROOT / APP_ICONS["indigo-launcher"]
-    if icon.is_file() and icon.read_text(encoding="utf-8") != app_icon.export(res):
+    if icon.is_file() and icon.read_text(encoding="utf-8") != app_icon.export(root):
         problems.append(f"{APP_ICONS['indigo-launcher']} differs from the launcher's icon; "
                         "export it again with scripts/app_icon.py")
     return problems
 
 
 def settings_menu(kotlin: str) -> dict[str, list[str]]:
-    """The path of each entry of the launcher's settings menu, as string resource names."""
+    """The path of each entry of the launcher's settings menu, as string resource names ({} if it cannot be read)."""
     enums = dict(re.findall(r"^enum class (\w+)\((.*?)^}", kotlin, re.S | re.M))
     title = r"^    ([A-Z_]+)\(\s*R\.string\.(\w+)"
-    categories = dict(re.findall(title, enums["SettingsCategory"], re.M))
-    pages = {name: [categories[category], text] for name, text, category in
-             re.findall(title + r",\s*SettingsCategory\.(\w+)", enums["SettingsPage"], re.M)}
-    items = {name: pages[page] + [text] for name, text, page in
-             re.findall(title + r",\s*SettingsPage\.(\w+)", enums["SettingsItem"], re.M)}
+    try:
+        categories = dict(re.findall(title, enums["SettingsCategory"], re.M))
+        pages = {name: [categories[category], text] for name, text, category in
+                 re.findall(title + r",\s*SettingsCategory\.(\w+)", enums["SettingsPage"], re.M)}
+        items = {name: pages[page] + [text] for name, text, page in
+                 re.findall(title + r",\s*SettingsPage\.(\w+)", enums["SettingsItem"], re.M)}
+    except KeyError:
+        return {}
     return pages | items
 
 
-def app_strings(res: Path, lang: str) -> dict[str, str]:
-    """The launcher's strings in a language of the site."""
-    folder = "values" if lang == "en" else "values-" + lang.replace("-", "-r")
-    root = ElementTree.parse(res / folder / "strings.xml").getroot()
-    return {item.get("name"): "".join(item.itertext()).replace("\\'", "'") for item in root.iter("string")}
-
-
-def check_settings_paths(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU) -> list[str]:
+def check_settings_paths(root: Path = launcher.ROOT) -> list[str]:
     """The places of the settings in the pages are those of the launcher's settings menu."""
     problems = []
+    menu = launcher.main_file(LAUNCHER_MENU, root)
     entries = settings_menu(menu.read_text(encoding="utf-8")) if menu.is_file() else {}
+    if menu.is_file() and not entries:
+        problems.append(f"the launcher's settings menu cannot be read: {menu}")
+    used = {key for keys in entries.values() for key in keys} | {SEARCH_HINT}
     for folder, lang in LANGS:
-        strings = app_strings(res, lang) if entries else {}
-        paths = {name: " › ".join(strings[key] for key in keys) for name, keys in entries.items()}
+        strings = launcher.strings(lang, root) if entries else {}
+        missing = used - strings.keys() if entries else set()
+        if missing:
+            problems.append(f"the launcher has no words in {lang} for {', '.join(sorted(missing))}")
+        paths = {name: " › ".join(strings[key] for key in keys) for name, keys in entries.items() if missing.isdisjoint(keys)}
         for page in PAGES:
             path = ROOT / folder / page
             if not path.is_file():
@@ -371,13 +374,16 @@ def check_settings_paths(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU) -
             if not entries:
                 continue  # the launcher is not checked out next to the site; nothing to compare
             for words in quoted:
-                if " › " in words and words not in paths.values():
+                # With words missing, a right place cannot be told from a wrong one
+                if " › " in words and words not in paths.values() and not missing:
                     problems.append(f"{folder}{page}: {words!r} is not in the launcher's settings menu")
             for name in SETTINGS_PATHS.get(page, []):
-                if paths[name] not in quoted:
+                if name not in entries:
+                    problems.append(f"{folder}{page}: the setting {name} of SETTINGS_PATHS is not in the launcher's settings menu")
+                elif name in paths and paths[name] not in quoted:
                     problems.append(f"{folder}{page}: should give the settings path {paths[name]!r}")
-            if page.endswith("/faq.html") and strings["settings_search_hint"] not in quoted:
-                problems.append(f"{folder}{page}: should tell about {strings['settings_search_hint']!r}")
+            if page.endswith("/faq.html") and SEARCH_HINT in strings and strings[SEARCH_HINT] not in quoted:
+                problems.append(f"{folder}{page}: should tell about {strings[SEARCH_HINT]!r}")
     return problems
 
 
@@ -706,8 +712,9 @@ def check_updates(text: str) -> list[str]:
     pages = {lang.lower(): alerts.explained((SITE / folder / SAFETY).read_text(encoding="utf-8"))
              for folder, lang in LANGS if (SITE / folder / SAFETY).is_file()}
     problems += [f"{UPDATES}: {problem}" for problem in alerts.check_alerts(file, [lang.lower() for _, lang in LANGS], pages)]
-    if LAUNCHER_SAFETY.is_file():
-        destinations = alerts.launcher_destinations(LAUNCHER_SAFETY.read_text(encoding="utf-8"))
+    safety = launcher.main_file(LAUNCHER_SAFETY)
+    if safety.is_file():
+        destinations = alerts.launcher_destinations(safety.read_text(encoding="utf-8"))
         if destinations != alerts.DESTINATIONS:
             problems.append(f"scripts/alerts.py: DESTINATIONS should be those of the launcher {destinations}")
     return problems
@@ -746,12 +753,13 @@ def check_site() -> list[str]:
     return problems + check_redirects() + check_lang_js()
 
 
-def skipped(res: Path = LAUNCHER_RES, menu: Path = LAUNCHER_MENU, safety: Path = LAUNCHER_SAFETY) -> list[str]:
+def skipped(root: Path = launcher.ROOT) -> list[str]:
     """What the checks could not compare, because a part of the launcher is not there."""
+    resources = launcher.resources(root)
     parts = (
-        (res, "the languages and the icon"),
-        (menu, "the places of the settings"),
-        (safety, "the pages the safety warnings may link to"),
+        (resources[0] if resources else root / "app" / "src" / "main" / "res", "the languages and the icon"),
+        (launcher.main_file(LAUNCHER_MENU, root), "the places of the settings"),
+        (launcher.main_file(LAUNCHER_SAFETY, root), "the pages the safety warnings may link to"),
     )
     return [f"skipped: {what} were not compared with the launcher: no {path} "
             f"(give the launcher's folder in {launcher.VARIABLE})" for path, what in parts if not path.exists()]

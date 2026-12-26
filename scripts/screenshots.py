@@ -24,7 +24,7 @@ from xml.sax.saxutils import escape
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 
-from launcher import RES
+import launcher
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "screenshots" / "indigo-launcher"
@@ -210,13 +210,6 @@ class Device:
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB", flush=True)
 
 
-def strings(lang: str) -> dict[str, str]:
-    """The launcher's words in a language, as they are on the screen."""
-    folder = "values" if lang == "en" else "values-" + lang.replace("-", "-r")
-    root = ElementTree.parse(RES / folder / "strings.xml").getroot()
-    return {item.get("name"): "".join(item.itertext()).replace("\\'", "'").replace('\\"', '"') for item in root.iter("string")}
-
-
 def read_prefs(device: Device, name: str) -> dict[str, str]:
     root = ElementTree.fromstring(device.adb("exec-out", "cat", f"{DATA}/shared_prefs/{name}.xml"))
     return {item.get("name"): item.text for item in root.iter("string")}
@@ -388,7 +381,7 @@ def show_home(device: Device, words: str):
 
 
 def capture(device: Device, base: dict, lang: str):
-    words = strings(lang)
+    words = launcher.strings(lang)
     demo = Demo(base, lang)
     device.sh(f"cmd locale set-device-locale {LANGS[lang][0]}")
     demo.restore(device, words)
