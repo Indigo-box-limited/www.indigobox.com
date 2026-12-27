@@ -1,7 +1,7 @@
 """A small launcher repository for the tests: only the files the scripts read, in the modules asked for."""
-import tempfile
-import unittest
 from pathlib import Path
+
+from fake_folder import FakeFolder
 
 CODE = "java/com/indigobox/flexiblelauncher"
 MENU = f"{CODE}/SettingsMenu.kt"
@@ -9,18 +9,10 @@ SAFETY = f"{CODE}/SafetyWarnings.kt"
 LAYERS = ("ic_launcher_background", "ic_launcher_foreground")
 
 
-class FakeLauncher:
-    def __init__(self, test: unittest.TestCase):
-        folder = tempfile.TemporaryDirectory()
-        test.addCleanup(folder.cleanup)
-        self.root = Path(folder.name)
-
+class FakeLauncher(FakeFolder):
     def write(self, module: str, relative: str, text: str = "") -> Path:
         """A file of a module, by its path from the module's src/main."""
-        path = self.root / module / "src" / "main" / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-        return path
+        return self.file(f"{module}/src/main/{relative}", text)
 
     def strings(self, module: str, values: str = "values", **words: str) -> Path:
         items = "".join(f'<string name="{name}">{text}</string>' for name, text in words.items())
