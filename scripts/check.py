@@ -136,6 +136,8 @@ QUOTED = re.compile(r"[「“]([^「」“”]*)[」”]")
 REFRESH = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)"')
 # Files of the repository that must not be published
 NOT_PUBLISHED = ["README.md", "Gemfile", "Gemfile.lock", "scripts", "vendor"]
+# The HTML elements without an end tag
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 EMAIL = re.compile(r"^mailto:[^@\s]+@[^@\s]+\.[a-z]{2,}$")
 PLACEHOLDER = re.compile(
     r"\{\{|\{%|%\}|\}\}"  # Liquid that was not rendered, or an old {{NAME}} placeholder
@@ -193,11 +195,11 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if "data-auto-lang" in attrs:
             self.auto_lang = True
-        if self._note_depth:
-            self._note_depth += 1
-        elif "translation-note" in (attrs.get("class") or "").split():
-            self._note_depth = 1
+        if not self._note_depth and "translation-note" in (attrs.get("class") or "").split():
             self.notes.append([])
+            self._note_depth = int(tag not in VOID)
+        elif self._note_depth and tag not in VOID:
+            self._note_depth += 1
         if attrs.get("id"):
             self.ids.add(attrs["id"])
         if tag == "img" and attrs.get("src"):
@@ -233,11 +235,11 @@ class Page(HTMLParser):
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
-        if self._note_depth:
+        if self._note_depth and tag not in VOID:
             self._note_depth -= 1
 
     def handle_endtag(self, tag):
-        if self._note_depth:
+        if self._note_depth and tag not in VOID:
             self._note_depth -= 1
         if tag == "title":
             self._in_title = False
@@ -705,6 +707,8 @@ def check_updates(text: str) -> list[str]:
     for folder, _ in LANGS:
         if changes not in PAGES or not (SITE / folder / changes).is_file():
             problems.append(f"{UPDATES}: changes should be a page of every language, no {folder}{changes}")
+        if not (SITE / folder / GET_PAGE).is_file():
+            continue  # check_site() reports it
         page = Page()
         page.feed((SITE / folder / GET_PAGE).read_text(encoding="utf-8"))
         if GET_ID not in page.ids:
@@ -767,7 +771,7 @@ def skipped(root: Path = launcher.ROOT) -> list[str]:
 
 def check() -> list[str]:
     return (launcher.problems() + check_sources() + check_app_languages() + check_app_icons() + check_settings_paths() + check_apk_supporters()
-            + check_site() + check_screenshots() + check_terms())
+            + check_site() + check_screenshots(SITE) + check_terms(SITE))
 
 
 def main() -> int:
