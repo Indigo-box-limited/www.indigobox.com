@@ -5,7 +5,7 @@ lang: ja
 # No theme: the pages use _layouts/ and assets/style.css (GitHub Pages would add Primer's CSS)
 theme: null
 # The contact address for privacy and contact pages ({{ site.contact_email }})
-contact_email: seiji.tonouchi@indigobox.co.nz
+contact_email: feedback_indigo_launcher@indigobox.co.nz
 # redirect_from: in front matter makes a page that sends the old URL to the page (GitHub Pages
 # cannot redirect on the server). Used for the old English pages (/en/ → /international/en/) and
 # the pages that moved under apps/indigo-launcher/ (/faq.html → /apps/indigo-launcher/faq.html).
