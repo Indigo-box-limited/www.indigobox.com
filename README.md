@@ -85,7 +85,7 @@ python3 scripts/screenshots.py emulator-5554          # 全言語 (ja en のよ�
 
 - 本文には `{% include screenshot.html name="home" %}` と書く (ページの最初の画像だけ `eager=true` を付け、ほかは遅延読み込みにする)
 - 画像を足すときは、`scripts/screenshots.py` の `capture`・`_data/screenshots.yml` (全言語の代替テキスト)・`scripts/check.py` の `SCREENSHOTS` に足す
-- 撮ったら、個人の情報が写っていないことを目で確かめる
+- 撮ったら、個人の情報が写っていないことと、ウィジェットの文字が欠けていないこと (起動の直後に、まれに欠ける) を目で確かめる。欠けていたら、その言語を撮り直す
 
 ## 手元でのビルドと検査
 
