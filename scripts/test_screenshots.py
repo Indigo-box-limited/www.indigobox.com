@@ -2,7 +2,9 @@
 import importlib.util
 import json
 import unittest
+from datetime import datetime, timezone
 from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
 
 if importlib.util.find_spec("PIL") is None:
     raise unittest.SkipTest("Pillow is not installed")
@@ -102,13 +104,21 @@ class WorkspacesTest(unittest.TestCase):
         self.assertEqual(len(added), len({app["id"] for app in added}))
 
 
+class DateTest(unittest.TestCase):
+    def test_the_day_is_the_one_in_the_city_as_in_the_forecast(self):
+        now = datetime(2026, 12, 31, 16, 30, tzinfo=timezone.utc)
+        self.assertEqual("123110102026", screenshots.date_in("Europe/London", now))
+        self.assertEqual("010110102027", screenshots.date_in("Asia/Tokyo", now))
+
+
 class LanguagesTest(unittest.TestCase):
     def test_every_language_has_its_workspaces_and_a_city_that_can_be_typed(self):
-        for lang, (_, workspaces, (typed, found)) in screenshots.LANGS.items():
+        for lang, (_, workspaces, (typed, found), zone) in screenshots.LANGS.items():
             with self.subTest(lang):
                 self.assertEqual(3, len(workspaces))
                 self.assertTrue(typed.isascii())
                 self.assertNotEqual(typed, found)
+                ZoneInfo(zone)  # exists
 
 
 if __name__ == "__main__":
