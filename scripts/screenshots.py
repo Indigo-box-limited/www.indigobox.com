@@ -16,9 +16,11 @@ import re
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from xml.etree import ElementTree
+from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageChops, ImageStat
 
@@ -53,16 +55,21 @@ ADDED_WORKSPACES = [  # id, built-in wallpaper, apps
     ("weekend", "GEOMETRY", ["youtube", "music", "photos", "camera", "maps", "clock"]),
 ]
 
-# lang (the folder of the images): Android locale, names of the workspaces, the weather's city (as typed, as found)
+# lang (the folder of the images): Android locale, names of the workspaces, the weather's city (as typed, as found) and its time zone
 LANGS = {
-    "ja": ("ja-JP", ["ホーム", "仕事", "休日"], ("Tokyo", "東京都, 日本")),
-    "en": ("en-US", ["Home", "Work", "Weekend"], ("London", "London, England, United Kingdom")),
-    "zh-CN": ("zh-Hans-CN", ["主页", "工作", "周末"], ("Shanghai", "上海, 上海市, 中国")),
-    "ko": ("ko-KR", ["홈", "업무", "주말"], ("Seoul", "서울특별시, 대한민국")),
-    "es": ("es-ES", ["Inicio", "Trabajo", "Finde"], ("Madrid", "Madrid, Comunidad Autónoma de Madrid, España")),
-    "pt": ("pt-BR", ["Início", "Trabalho", "Folga"], ("Sao Paulo", "São Paulo, Brasil")),
-    "hi": ("hi-IN", ["होम", "काम", "छुट्टी"], ("New Delhi", "नई दिल्ली, दिल्ली, भारत")),
+    "ja": ("ja-JP", ["ホーム", "仕事", "休日"], ("Tokyo", "東京都, 日本"), "Asia/Tokyo"),
+    "en": ("en-US", ["Home", "Work", "Weekend"], ("London", "London, England, United Kingdom"), "Europe/London"),
+    "zh-CN": ("zh-Hans-CN", ["主页", "工作", "周末"], ("Shanghai", "上海, 上海市, 中国"), "Asia/Shanghai"),
+    "ko": ("ko-KR", ["홈", "업무", "주말"], ("Seoul", "서울특별시, 대한민국"), "Asia/Seoul"),
+    "es": ("es-ES", ["Inicio", "Trabajo", "Finde"], ("Madrid", "Madrid, Comunidad Autónoma de Madrid, España"), "Europe/Madrid"),
+    "pt": ("pt-BR", ["Início", "Trabalho", "Folga"], ("Sao Paulo", "São Paulo, Brasil"), "America/Sao_Paulo"),
+    "hi": ("hi-IN", ["होम", "काम", "छुट्टी"], ("New Delhi", "नई दिल्ली, दिल्ली, भारत"), "Asia/Kolkata"),
 }
+
+
+def date_in(zone: str, now: datetime) -> str:
+    """The day in a time zone at the time of the screenshots, as the date command takes it."""
+    return f"{now.astimezone(ZoneInfo(zone)):%m%d{CLOCK.replace(':', '')}%Y}"
 
 
 def argb(color: int) -> int:
@@ -72,6 +79,7 @@ def argb(color: int) -> int:
 class Device:
     def __init__(self, serial: str):
         self.serial = serial
+        self.zone = "UTC"  # of the weather's city, whose forecast starts with its own day
 
     def adb(self, *args, data: bytes | None = None) -> bytes:
         return subprocess.run([ADB, "-s", self.serial, *args], input=data, check=True, stdout=subprocess.PIPE).stdout
@@ -134,7 +142,7 @@ class Device:
         raise SystemExit(f"swiping {points} did not show {words!r}")
 
     def set_clock(self):
-        self.sh(f"settings put global auto_time 0; date $(date +%m%d){CLOCK.replace(':', '')} >/dev/null")
+        self.sh(f"settings put global auto_time 0; date {date_in(self.zone, datetime.now(timezone.utc))} >/dev/null")
 
     def status_bar(self):
         """A calm status bar: the time of the screenshots, full battery and no notifications."""
@@ -250,7 +258,7 @@ def show_home(device: Device):
 
 def capture(device: Device, lang: str):
     words = launcher.strings(lang)
-    locale, workspaces, city = LANGS[lang]
+    locale, workspaces, city, device.zone = LANGS[lang]
     device.sh(f"cmd locale set-device-locale {locale}")
     device.status_bar()
 
