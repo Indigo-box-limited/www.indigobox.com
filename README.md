@@ -75,17 +75,17 @@ GitHub Pages ではサーバーで `Accept-Language` を見られないので、
 
 ## スクリーンショットの撮り方
 
-見た目が変わったら、`scripts/screenshots.py` で全言語を撮り直す。デモ用のホーム (タブ・ワークスペース・ウィジェット) をランチャーのスナップショットとして作り、アプリで戻してから各画面を撮って WebP で保存する。まっさらなエミュレーターだけを写すので、アカウント・連絡先・予定・通知は入らない。
+見た目が変わったら、`scripts/screenshots.py` で全言語を撮り直す。新しく入れた状態から、最初の画面でアプリに同梱のホームのプリセットと天気の都市を選び、無料版のまま各画面を撮って WebP で保存する (`widgets`・`theme`・`home` は同じ名前のプリセットそのまま、ほかは `home` のプリセットが元)。配置と壁紙はアプリのプリセットが持ち、スクリプトには書かない。まっさらなエミュレーターだけを写すので、アカウント・連絡先・予定・通知は入らない。
 
 ```sh
-# root になれる (google_apis の) エミュレーターに、最新の develop の store 版のデバッグ APK を入れておく。Pillow が要る
+# root になれる (google_apis の) エミュレーターに、最新の develop の store 版のデバッグ APK を入れておく。Pillow と、都市の検索と天気の予報を読むネットワークが要る
 adb -s emulator-5554 install -r ../flexible-launcher/app/build/outputs/apk/store/debug/app-store-debug.apk
 python3 scripts/screenshots.py emulator-5554          # 全言語 (ja en のように続けて書くと、その言語だけ)
 ```
 
 - 本文には `{% include screenshot.html name="home" %}` と書く (ページの最初の画像だけ `eager=true` を付け、ほかは遅延読み込みにする)
 - 画像を足すときは、`scripts/screenshots.py` の `capture`・`_data/screenshots.yml` (全言語の代替テキスト)・`scripts/check.py` の `SCREENSHOTS` に足す
-- 撮ったら、個人の情報が写っていないことを目で確かめる
+- 撮ったら、個人の情報が写っていないことと、ウィジェットの文字が欠けていないこと (起動の直後に、まれに欠ける) を目で確かめる。欠けていたら、その言語を撮り直す
 
 ## 手元でのビルドと検査
 

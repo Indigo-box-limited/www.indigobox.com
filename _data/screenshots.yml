@@ -45,13 +45,13 @@ indigo-launcher:
   theme:
     width: 540
     height: 1200
-    ja: ダークテーマを当てた仕事用のワークスペース。カレンダーと仕事のアプリが並んでいる
-    en: The Work workspace in a dark theme, with a calendar and work apps
-    zh-CN: 应用了深色主题的工作用工作区，显示日历和工作应用
-    ko: 어두운 테마를 적용한 업무용 작업공간. 캘린더와 업무 앱이 있다
-    es: El espacio de trabajo Trabajo con un tema oscuro, un calendario y apps de trabajo
-    pt: O espaço de trabalho Trabalho com um tema escuro, um calendário e apps de trabalho
-    hi: डार्क थीम में काम वाला वर्कस्पेस, जिसमें कैलेंडर और काम के ऐप हैं
+    ja: ダークテーマのホーム画面。大きな時計・カレンダー・1 週間の天気の下に、アプリが並んでいる
+    en: The home screen in a dark theme, with a large clock, a calendar and the weekly weather above apps
+    zh-CN: 应用了深色主题的主屏幕：大时钟、日历和一周天气下方排列着应用
+    ko: 어두운 테마를 적용한 홈 화면. 큰 시계, 캘린더, 주간 날씨 아래에 앱이 나열되어 있다
+    es: "La pantalla de inicio con un tema oscuro: un reloj grande, un calendario y el tiempo semanal sobre las apps"
+    pt: "A tela inicial com um tema escuro: um relógio grande, um calendário e a previsão da semana acima dos apps"
+    hi: डार्क थीम में होम स्क्रीन, जिसमें बड़ी घड़ी, कैलेंडर और हफ़्ते के मौसम के नीचे ऐप हैं
   drawer:
     width: 540
     height: 1200
