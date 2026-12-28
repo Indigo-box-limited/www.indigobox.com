@@ -253,7 +253,7 @@ def show_home(device: Device):
     """Goes home and waits until the weather has come (the other widgets need a little longer)."""
     device.set_clock()
     device.sh("input keyevent HOME")
-    device.wait("°/")  # the highest and the lowest temperature of a day
+    device.wait("°")  # a temperature
     time.sleep(5)
 
 
