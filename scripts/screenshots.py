@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Take the screenshots of Indigo Launcher for the site, in every language of the site.
 
-Sets up a demo home (tabs, workspaces, widgets) as a launcher snapshot, restores it in the app and
+Starts the app as newly installed (the free version), chooses its home presets as a new user does and
 saves the screens as assets/screenshots/<app>/<lang>/<name>.webp. Only what a fresh emulator has is
 shown: no account, contacts, events or notifications.
 
-Needs a rooted (google_apis) emulator with the launcher's store debug APK installed, adb, and
-Pillow. Run from anywhere:
+Needs a rooted (google_apis) emulator with the launcher's store debug APK installed and a network (the
+weather), adb, and Pillow. Run from anywhere:
   python3 scripts/screenshots.py emulator-5554            (every language)
   python3 scripts/screenshots.py emulator-5554 ja en      (some languages)
 """
@@ -16,13 +16,11 @@ import re
 import subprocess
 import sys
 import time
-import uuid
 from io import BytesIO
 from pathlib import Path
 from xml.etree import ElementTree
-from xml.sax.saxutils import escape
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 import launcher
 
@@ -37,8 +35,6 @@ CLOCK = "10:10"  # the time in the screenshots
 
 GOOGLE = "com.google.android"
 APPS = {
-    "phone": f"{GOOGLE}.dialer/{GOOGLE}.dialer.extensions.GoogleDialtactsActivity",
-    "messages": f"{GOOGLE}.apps.messaging/{GOOGLE}.apps.messaging.ui.ConversationListActivity",
     "mail": f"{GOOGLE}.gm/{GOOGLE}.gm.ConversationListActivityGmail",
     "contacts": f"{GOOGLE}.contacts/com.android.contacts.activities.PeopleActivity",
     "chrome": "com.android.chrome/com.google.android.apps.chrome.Main",
@@ -51,55 +47,26 @@ APPS = {
     "drive": f"{GOOGLE}.apps.docs/{GOOGLE}.apps.docs.app.NewMainProxyActivity",
     "clock": f"{GOOGLE}.deskclock/com.android.deskclock.DeskClock",
     "files": f"{GOOGLE}.documentsui/com.android.documentsui.LauncherActivity",
-    "settings": "com.android.settings/com.android.settings.Settings",
 }
-TABS = [  # id, color, apps
-    ("daily", 0xFF3F51B5, ["chrome", "maps", "calendar", "photos", "camera", "clock", "files", "settings"]),
-    ("work", 0xFF26A69A, ["mail", "calendar", "drive", "contacts", "chrome", "files"]),
-    ("fun", 0xFFE0508A, ["youtube", "music", "photos", "camera", "maps", "chrome", "calendar", "clock"]),
+ADDED_WORKSPACES = [  # id, built-in wallpaper, apps
+    ("work", "PAPER", ["mail", "calendar", "drive", "contacts", "files", "chrome"]),
+    ("weekend", "GEOMETRY", ["youtube", "music", "photos", "camera", "maps", "clock"]),
 ]
-DOCK = ["phone", "messages", "chrome", "mail", "camera"]
 
-# lang: folder of the images, Android locale, words of the demo, the weather's city
+# lang (the folder of the images): Android locale, names of the workspaces, the weather's city (as typed, as found)
 LANGS = {
-    "ja": ("ja-JP", ["毎日", "仕事", "楽しみ"], ["ホーム", "仕事", "休日"], ("東京", 35.6895, 139.6917)),
-    "en": ("en-US", ["Daily", "Work", "Fun"], ["Home", "Work", "Weekend"], ("London", 51.5085, -0.1257)),
-    "zh-CN": ("zh-Hans-CN", ["日常", "工作", "娱乐"], ["主页", "工作", "周末"], ("上海", 31.2222, 121.4581)),
-    "ko": ("ko-KR", ["일상", "업무", "여가"], ["홈", "업무", "주말"], ("서울", 37.566, 126.9784)),
-    "es": ("es-ES", ["Diario", "Trabajo", "Ocio"], ["Inicio", "Trabajo", "Finde"], ("Madrid", 40.4165, -3.7026)),
-    "pt": ("pt-BR", ["Dia a dia", "Trabalho", "Lazer"], ["Início", "Trabalho", "Folga"], ("São Paulo", -23.5475, -46.6361)),
-    "hi": ("hi-IN", ["रोज़ाना", "काम", "मनोरंजन"], ["होम", "काम", "छुट्टी"], ("नई दिल्ली", 28.6358, 77.2245)),
+    "ja": ("ja-JP", ["ホーム", "仕事", "休日"], ("Tokyo", "東京都, 日本")),
+    "en": ("en-US", ["Home", "Work", "Weekend"], ("London", "London, England, United Kingdom")),
+    "zh-CN": ("zh-Hans-CN", ["主页", "工作", "周末"], ("Shanghai", "上海, 上海市, 中国")),
+    "ko": ("ko-KR", ["홈", "업무", "주말"], ("Seoul", "서울특별시, 대한민국")),
+    "es": ("es-ES", ["Inicio", "Trabajo", "Finde"], ("Madrid", "Madrid, Comunidad Autónoma de Madrid, España")),
+    "pt": ("pt-BR", ["Início", "Trabalho", "Folga"], ("Sao Paulo", "São Paulo, Brasil")),
+    "hi": ("hi-IN", ["होम", "काम", "छुट्टी"], ("New Delhi", "नई दिल्ली, दिल्ली, भारत")),
 }
 
 
 def argb(color: int) -> int:
     return color - (1 << 32) if color >= 1 << 31 else color
-
-
-def rect(col, row, width, height):
-    return {"col": col, "row": row, "spanX": width, "spanY": height}
-
-
-def wallpaper(top, bottom, glows) -> bytes:
-    """A soft gradient with blurred lights."""
-    small = Image.new("RGB", (108, 240))
-    draw = ImageDraw.Draw(small)
-    for y in range(240):
-        draw.line([(0, y), (108, y)], fill=tuple(round(a + (b - a) * y / 239) for a, b in zip(top, bottom)))
-    for x, y, radius, color in glows:
-        draw.ellipse([x - radius, y - radius, x + radius, y + radius], fill=color)
-    image = small.filter(ImageFilter.GaussianBlur(22)).resize((1080, 2400), Image.Resampling.BICUBIC)
-    out = BytesIO()
-    image.save(out, "PNG")
-    return out.getvalue()
-
-
-WALLPAPERS = {
-    "main": wallpaper((92, 107, 192), (40, 53, 147), [(90, 40, 34, (179, 157, 219)), (15, 120, 30, (100, 181, 246)), (80, 200, 36, (126, 87, 194))]),
-    "widgets": wallpaper((63, 81, 181), (26, 35, 126), [(20, 40, 36, (77, 182, 172)), (90, 150, 34, (121, 134, 203))]),
-    "work": wallpaper((38, 70, 83), (18, 32, 47), [(85, 60, 34, (42, 157, 143)), (20, 180, 34, (38, 100, 130))]),
-    "weekend": wallpaper((255, 183, 120), (190, 70, 110), [(80, 40, 34, (255, 224, 150)), (20, 170, 36, (240, 98, 146))]),
-}
 
 
 class Device:
@@ -142,12 +109,15 @@ class Device:
             time.sleep(0.5)
         raise SystemExit(f"{words!r} is not on the screen: {[text for text, _ in self.texts()]}")
 
-    def wait(self, words: str, timeout: float = 120):
+    def wait(self, words: str, timeout: float = 120) -> list[str]:
+        """Waits for the words (or a part of them) and returns all the words on the screen then."""
         end = time.time() + timeout
-        while words not in [text for text, _ in self.texts()]:
-            if time.time() > end:
-                raise SystemExit(f"{words!r} did not appear")
+        while time.time() < end:
+            texts = [text for text, _ in self.texts()]
+            if any(words in text for text in texts):
+                return texts
             time.sleep(0.5)
+        raise SystemExit(f"{words!r} did not appear")
 
     def swipe(self, points: str, words: str):
         """Swipes until the words are on the screen; a busy emulator misses some swipes, or takes them for a tap."""
@@ -210,227 +180,121 @@ class Device:
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size // 1024} KB", flush=True)
 
 
-def read_prefs(device: Device, name: str) -> dict[str, str]:
-    root = ElementTree.fromstring(device.adb("exec-out", "cat", f"{DATA}/shared_prefs/{name}.xml"))
-    return {item.get("name"): item.text for item in root.iter("string")}
-
-
-def write_prefs(device: Device, name: str, xml: str):
+def write_prefs(device: Device, name: str, data: bytes):
     """Replaces a preference file of the app, with the app stopped."""
     path = f"{DATA}/shared_prefs/{name}.xml"
     device.sh(f"am force-stop {APP}")
-    device.write(path, f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>{xml}</map>".encode())
+    device.write(path, data)
     device.sh(f"chown $(stat -c %U:%G {DATA}/files) {path}; chmod 660 {path}; restorecon {path} 2>/dev/null")
 
 
-def turn_on_pro(device: Device):
-    """The debug build's switch for Pro, to show the Pro widgets too."""
-    write_prefs(device, "pro", '<boolean name="debug_pro" value="true" />')
+def change_json(device: Device, name: str, key: str, change):
+    """Changes the JSON of one entry of a preference file; the other entries stay as they are."""
+    device.sh(f"am force-stop {APP}")  # writes what it has not saved yet
+    root = ElementTree.fromstring(device.adb("exec-out", "cat", f"{DATA}/shared_prefs/{name}.xml"))
+    entry = root.find(f"string[@name='{key}']")
+    entry.text = json.dumps(change(json.loads(entry.text)), ensure_ascii=False)
+    write_prefs(device, name, ElementTree.tostring(root, encoding="utf-8", xml_declaration=True))
+
+
+def change_settings(device: Device, **values):
+    """Changes some of the launcher's settings, which the home shows when it starts again."""
+    change_json(device, "launcher", "settings", lambda settings: settings | values)
 
 
 def stop_wallpaper_guide(device: Device):
     """Keeps the launcher from suggesting its live wallpaper over the home when the workspace changes."""
-    write_prefs(device, "live_wallpaper_prompt", '<boolean name="never" value="true" />')
+    write_prefs(device, "live_wallpaper_prompt", b'<map><boolean name="never" value="true" /></map>')
 
 
-def change_settings(device: Device, **values):
-    """Restarts the home with some of the launcher's settings changed."""
-    device.sh(f"am force-stop {APP}")
-    settings = json.loads(read_prefs(device, "launcher")["settings"]) | values
-    write_prefs(device, "launcher", f'<string name="settings">{escape(json.dumps(settings, ensure_ascii=False))}</string>')
-    device.sh("input keyevent HOME")
+def add_workspaces(device: Device, names: list[str]):
+    """Names the workspace of the preset and adds the others, with apps on a built-in wallpaper."""
+    added = [{"id": key, "name": name, "screens": [{"id": key, "background": {"type": "BUILT_IN", "builtIn": wallpaper}}]}
+             for (key, wallpaper, _), name in zip(ADDED_WORKSPACES, names[1:])]
+    apps = [{"id": f"{key}-{name}", "key": APPS[name], "rect": {"col": col, "row": 9, "spanX": 1, "spanY": 1}, "workspaceId": key}
+            for key, _, names_of_apps in ADDED_WORKSPACES for col, name in enumerate(names_of_apps)]
+    change_json(device, "launcher", "settings",
+                lambda settings: settings | {"workspaces": [settings["workspaces"][0] | {"name": names[0]}, *added]})
+    change_json(device, "widgets", "apps", lambda placed: placed + apps)
 
 
-def fresh_start(device: Device) -> dict:
-    """Starts the app as newly installed (with its own light theme) and returns its first settings."""
+def fresh_start(device: Device):
+    """Starts the app as newly installed, allowed to place widgets and with nothing to ask about the location."""
     device.sh(f"pm clear {APP} >/dev/null; appwidget grantbind --package {APP} --user 0")
+    device.sh(f"pm grant {APP} android.permission.ACCESS_COARSE_LOCATION")
     device.sh(f"cmd package set-home-activity {APP}/.MainActivity >/dev/null; input keyevent WAKEUP; wm dismiss-keyguard; input keyevent HOME")
-    for _ in range(60):
-        time.sleep(1)
-        try:
-            prefs = read_prefs(device, "launcher")
-            if "settings" in prefs and json.loads(prefs["settings"]).get("themeId"):
-                turn_on_pro(device)
-                stop_wallpaper_guide(device)
-                themes = {json.loads(device.sh(f"cat {path}"))["name"]: path.split("/")[-2]
-                          for path in device.sh(f"ls {DATA}/files/themes/*/theme.json").split()}
-                return {"settings": json.loads(prefs["settings"]), "tabs": read_prefs(device, "tabs"), "themes": themes}
-        except (subprocess.CalledProcessError, ElementTree.ParseError):
-            pass  # not written yet
-    raise SystemExit("the launcher did not start")
 
 
-class Demo:
-    """The demo home, as the launcher's snapshot (see LauncherSnapshots.kt)."""
-
-    def __init__(self, base: dict, lang: str):
-        self.base, self.lang = base, lang
-        _, self.tab_names, self.workspace_names, (name, latitude, longitude) = LANGS[lang]
-        self.place = {"name": name, "latitude": latitude, "longitude": longitude}
-        self.id = str(uuid.uuid4())
-        self.providers, self.placed, self.widget_prefs = {}, [], {}
-        self.apps, self.grids = [], []
-
-    def widget(self, provider: str, prefs: str, screen: str, place: dict, settings: dict | None = None, style: dict | None = None):
-        number = len(self.providers) + 1
-        self.providers[str(number)] = f"{APP}/{APP}.widget.{provider}"
-        self.placed.append({"id": number, "rect": place, "workspaceId": screen})
-        values = self.widget_prefs.setdefault(prefs, {})
-        look = {"background": argb(0x40FFFFFF), "text": -1, "textSize": 14, "bar": argb(0xFFFFFFFF), "track": argb(0x40FFFFFF), "cornerRadius": 24}
-        values[f"style_{number}"] = {"t": "s", "v": json.dumps(look | (style or {}))}
-        if settings is not None:
-            values[f"settings_{number}"] = {"t": "s", "v": json.dumps(settings)}
-
-    def app(self, name: str, screen: str, col: int, row: int):
-        self.apps.append({"id": str(uuid.uuid4()), "key": APPS[name], "rect": rect(col, row, 1, 1), "workspaceId": screen})
-
-    def background(self, name: str) -> dict:
-        return {"type": "IMAGE", "color": argb(0xFF3F51B5), "image": f"{DATA}/files/tab_backgrounds/{name}.png", "made": None}
-
-    def grid(self, apps: list[str]) -> str:
-        """A tab's grid with its panel of icons."""
-        shared = {"rect": None, "workspaceId": None, "columns": 4, "rows": 2, "showLabels": True, "iconScale": 100, "margin": 0, "spacing": 0}
-        panel = shared | {"id": str(uuid.uuid4()), "iconPanel": True, "cells": [
-            {"rect": rect(i % 4, i // 4, 1, 1), "layer": "MIDDLE", "app": APPS[name]} for i, name in enumerate(apps)]}
-        grid = shared | {"id": str(uuid.uuid4()), "cells": [{"rect": rect(0, 0, 4, 2), "layer": "MIDDLE", "panel": panel["id"]}]}
-        self.grids += [grid, panel]
-        return grid["id"]
-
-    def landscape(self) -> dict:
-        """The home in landscape: the clock and the weather on the left, the tabs on the right and the dock at the side."""
-        grid = {"columns": 12, "rows": 6}
-        places = {"widget/1": rect(0, 0, 6, 2), "widget/2": rect(0, 2, 6, 4), "tabWidget/main": rect(6, 0, 6, 6)}
-        return {"gridColumns": 12, "gridRows": 6, "dockPosition": "RIGHT",
-                "places": {key: place | {"grid": grid} for key, place in places.items()}}
-
-    def snapshot(self) -> bytes:
-        clear = {"background": 0}
-        big = {"sizeMode": "FIT", "weight": "BOLD"}
-        clock = {"columns": 6, "rows": 4, "parts": {"TIME": rect(0, 0, 6, 3), "DATE": rect(0, 3, 6, 1)},
-                 "looks": {"TIME": big, "DATE": {"sizeMode": "FIXED", "textSize": 18}}}
-        weather = {"place": self.place, "columns": 6, "rows": 5, "parts": {
-            "PLACE": rect(0, 0, 4, 1), "RANGE": rect(3, 1, 3, 1), "ICON": rect(0, 1, 1, 1), "TEMPERATURE": rect(1, 1, 2, 1),
-            "CONDITION": rect(4, 0, 2, 1), "WEEK": rect(0, 2, 6, 3)}, "looks": {"TEMPERATURE": {"sizeMode": "FIXED", "textSize": 26}}}
-        self.widget("ClockWidget", "clock_widget", "home", rect(0, 0, 6, 2), clock, clear)
-        self.widget("WeatherWidget", "weather_widget", "home", rect(0, 2, 6, 3), weather)
-        self.widget("CalendarMonthCalWidget", "calendar_part_month_cal", "widgets", rect(0, 0, 6, 5))
-        self.widget("WeatherWeekWidget", "weather_part_week", "widgets", rect(0, 5, 6, 2), {"place": self.place})
-        self.widget("ResourceMonitorWidget", "resource_monitor", "widgets", rect(0, 7, 3, 4), style={"textSize": 12})
-        self.widget("ClockAnalogWidget", "clock_part_analog", "widgets", rect(3, 7, 3, 4))
-        self.widget("ClockWidget", "clock_widget", "work", rect(0, 0, 6, 2), clock, clear)
-        self.widget("CalendarMonthCalWidget", "calendar_part_month_cal", "work", rect(0, 2, 6, 5))
-        self.widget("WeatherWeekWidget", "weather_part_week", "work", rect(0, 7, 6, 2), {"place": self.place})
-        for i, name in enumerate(["mail", "calendar", "drive", "contacts", "files", "chrome"]):
-            self.app(name, "work", i, 9)
-        self.widget("ClockTimeWidget", "clock_part_time", "weekend", rect(0, 0, 6, 2))
-        self.widget("WeatherSpeedometerWidget", "weather_part_speedometer", "weekend", rect(0, 2, 6, 4), {"place": self.place})
-        for i, name in enumerate(["youtube", "music", "photos", "camera", "maps", "clock"]):
-            self.app(name, "weekend", i, 8)
-
-        first = json.loads(self.base["tabs"]["configs"])[0]
-        tabs = [first | {"id": key, "title": title, "color": argb(color), "columns": 4, "rows": 2, "gridId": self.grid(apps)}
-                for (key, color, apps), title in zip(TABS, self.tab_names)]
-        dock = json.loads(self.base["tabs"]["dock"])
-        dock[0] |= {"columns": len(DOCK), "rows": 1, "apps": [APPS[name] for name in DOCK]}
-        base = self.base["settings"]
-        screens = {"main": ["home", "widgets"], "work": ["work"], "weekend": ["weekend"]}
-        settings = base | {
-            "tabWidgets": [base["tabWidgets"][0] | {"rect": rect(0, 5, 6, 6), "workspaceId": "home"}],
-            "workspaces": [{"id": key, "name": name, "screens": [
-                {"id": screen, "name": "", "background": self.background("main" if screen == "home" else screen)} for screen in screens[key]]}
-                for key, name in zip(screens, self.workspace_names)],
-            "folders": [],
-            "currentWorkspaceId": "main",
-            "background": "IMAGE",
-            "backgroundImage": self.background("main")["image"],
-            "homeOrientation": "FOLLOW_DEVICE",
-            "landscapeDesign": self.landscape(),
-            "gestures": {"DOCK_HANDLE_UP": {"type": "MANAGE_WORKSPACES"}},
-        }
-        text = lambda value: {"t": "s", "v": json.dumps(value, ensure_ascii=False)}
-        prefs = {
-            "tabs": {"configs": text(tabs), "dock": text(dock)},
-            "launcher": {"settings": text(settings)},
-            "widgets": {"placed": text(self.placed), "grids": text(self.grids), "apps": text(self.apps)},
-        }
-        return json.dumps({"id": self.id, "name": "Demo", "created": int(time.time() * 1000), "widgetIds": [],
-                           "providers": self.providers, "apps": {}, "prefs": prefs, "widgetPrefs": self.widget_prefs}).encode()
-
-    def restore(self, device: Device, words: dict[str, str]):
-        """Puts the snapshot in the app and restores it from the settings."""
-        folder = f"{DATA}/files/snapshots/{self.id}"
-        device.sh(f"rm -rf {DATA}/files/snapshots; mkdir -p {folder}/images {folder}/widget_images")
-        device.write(f"{folder}/snapshot.json", self.snapshot())
-        for name, image in WALLPAPERS.items():
-            device.write(f"{folder}/images/{name}.png", image)
-        device.sh(f"chown -R $(stat -c %U:%G {DATA}/files) {DATA}/files/snapshots; restorecon -R {DATA}/files/snapshots 2>/dev/null")
-        device.settings("SAVE_AND_RESET")
-        time.sleep(5)
-        device.tap(words["snapshot_restore"])
-        device.wait(words["snapshot_restore_note"])  # the dialog
-        device.tap(words["snapshot_restore"])
-        time.sleep(4)
+def choose_preset(device: Device, words: dict[str, str], preset: str, city: tuple[str, str]):
+    """Goes through the screens of the first start: the preset, the weather's city and the confirmation."""
+    name = words[f"home_preset_{preset}"]
+    typed, found = city
+    if name not in device.wait(words["home_preset_first_title"]):
+        device.swipe("900 1100 150 1100", name)
+    device.tap(name)
+    device.tap(words["home_preset_next"])
+    device.tap(words["weather_widget_search_place"])
+    device.sh(f"input text {typed.replace(' ', '%s')}")
+    device.tap(found)
+    device.tap(words["home_preset_next"])
+    device.tap(words["home_preset_first_confirm_ok"])
 
 
-def show_home(device: Device, words: str):
-    """Goes home and waits until the words are there (the widgets need a little longer)."""
+def show_home(device: Device):
+    """Goes home and waits until the weather has come (the other widgets need a little longer)."""
     device.set_clock()
     device.sh("input keyevent HOME")
-    device.wait(words)
+    device.wait("°/")  # the highest and the lowest temperature of a day
     time.sleep(5)
 
 
-def capture(device: Device, base: dict, lang: str):
+def capture(device: Device, lang: str):
     words = launcher.strings(lang)
-    demo = Demo(base, lang)
-    device.sh(f"cmd locale set-device-locale {LANGS[lang][0]}")
-    demo.restore(device, words)
+    locale, workspaces, city = LANGS[lang]
+    device.sh(f"cmd locale set-device-locale {locale}")
     device.status_bar()
-    tab, _, fun = demo.tab_names
 
-    show_home(device, tab)
-    device.wait(demo.place["name"])  # the weather has come
-    device.save(lang, "home")
+    for preset in ("widgets", "theme", "home"):  # the other screens are of the last one
+        fresh_start(device)
+        choose_preset(device, words, preset, city)
+        show_home(device)
+        device.save(lang, preset)
+
     device.swipe("540 850 540 250", words["search_apps"])  # up from the weather
     device.save(lang, "drawer")
     device.tap(words["search_apps"])
     device.sh("input text ma")
     time.sleep(4)
     device.save(lang, "search")
-    show_home(device, tab)
-    device.tap(fun)
+    show_home(device)
+    device.tap(words["home_preset_tab_fun"])
     time.sleep(3)
     device.save(lang, "tabs")
-    device.swipe("900 300 150 300", words["clock_mini_calendar_next_month"])
-    device.save(lang, "widgets")
-    device.swipe("540 2083 540 1500", words["settings_item_workspace_manager"])  # up from the dock's handle
-    time.sleep(5)
-    device.save(lang, "workspaces")
 
     device.settings("COLORS_AND_THEMES")
     device.tap(words["launcher_settings_menu"])
     time.sleep(2)
     device.save(lang, "settings")
 
-    show_home(device, tab)
+    change_settings(device, homeOrientation="FOLLOW_DEVICE", generatedIcons={
+        "shape": "SQUIRCLE", "style": "SILHOUETTE", "tint": "CUSTOM", "customColor": argb(0xFF3F51B5)},
+        customIcons={APPS[name]: {"method": "FOREGROUND"} for name in ("camera", "files")})
+    show_home(device)
+    device.save(lang, "icons")
+
+    change_settings(device, generatedIcons=None, customIcons={}, gestures={"DOCK_HANDLE_UP": {"type": "MANAGE_WORKSPACES"}})
+    show_home(device)
     device.rotate(True)
     time.sleep(6)
     device.save(lang, "landscape")
     device.rotate(False)
 
-    change_settings(device, generatedIcons={
-        "shape": "SQUIRCLE", "style": "SILHOUETTE", "tint": "CUSTOM", "customColor": argb(0xFF3F51B5)},
-        customIcons={APPS[name]: {"method": "FOREGROUND"} for name in ("camera", "files")})
-    show_home(device, tab)
-    device.save(lang, "icons")
-
-    settings = json.loads(read_prefs(device, "launcher")["settings"])
-    workspaces = [workspace | {"themeId": base["themes"]["Indigo Dark"] if workspace["id"] == "work" else None} for workspace in settings["workspaces"]]
-    change_settings(device, generatedIcons=None, customIcons={}, workspaces=workspaces, currentWorkspaceId="work", mainWorkspaceId="work")
-    device.set_clock()
-    device.wait(words["clock_mini_calendar_next_month"])
-    time.sleep(12)
-    device.save(lang, "theme")
+    add_workspaces(device, workspaces)
+    stop_wallpaper_guide(device)
+    show_home(device)
+    device.swipe("540 2083 540 1500", words["settings_item_workspace_manager"])  # up from the dock's handle
+    time.sleep(5)
+    device.save(lang, "workspaces")
 
 
 def prepare(device: Device):
@@ -452,9 +316,8 @@ def prepare(device: Device):
 def main(serial: str, langs: list[str]):
     device = Device(serial)
     prepare(device)
-    base = fresh_start(device)
     for lang in langs or LANGS:
-        capture(device, base, lang)
+        capture(device, lang)
 
 
 if __name__ == "__main__":
