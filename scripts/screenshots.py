@@ -79,7 +79,7 @@ def argb(color: int) -> int:
 class Device:
     def __init__(self, serial: str):
         self.serial = serial
-        self.zone = "UTC"  # of the weather's city, whose forecast starts with its own day
+        self.zone = "UTC"  # of the weather's city, whose days the forecast has
 
     def adb(self, *args, data: bytes | None = None) -> bytes:
         return subprocess.run([ADB, "-s", self.serial, *args], input=data, check=True, stdout=subprocess.PIPE).stdout
@@ -142,7 +142,8 @@ class Device:
         raise SystemExit(f"swiping {points} did not show {words!r}")
 
     def set_clock(self):
-        self.sh(f"settings put global auto_time 0; date {date_in(self.zone, datetime.now(timezone.utc))} >/dev/null")
+        self.sh(f"settings put global auto_time 0; settings put global auto_time_zone 0; cmd alarm set-timezone {self.zone} >/dev/null")
+        self.sh(f"date {date_in(self.zone, datetime.now(timezone.utc))} >/dev/null")
 
     def status_bar(self):
         """A calm status bar: the time of the screenshots, full battery and no notifications."""
@@ -198,7 +199,7 @@ def write_prefs(device: Device, name: str, data: bytes):
 
 def change_json(device: Device, name: str, key: str, change):
     """Changes the JSON of one entry of a preference file; the other entries stay as they are."""
-    device.sh(f"am force-stop {APP}")  # writes what it has not saved yet
+    device.sh(f"am force-stop {APP}")  # it must not save between the reading and the writing
     root = ElementTree.fromstring(device.adb("exec-out", "cat", f"{DATA}/shared_prefs/{name}.xml"))
     entry = root.find(f"string[@name='{key}']")
     entry.text = json.dumps(change(json.loads(entry.text)), ensure_ascii=False)
