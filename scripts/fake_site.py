@@ -69,7 +69,8 @@ def page_html(folder: str, lang: str, page: str) -> str:
     if page == "index.html":
         lines.append(f'<img src="{root}assets/apps/indigo-launcher.svg" alt="">')
     if page == APP + "index.html":
-        lines += [f'<img src="{root}{icon}" alt="">' for icon in check.EDITION_ICONS]
+        # The first one is in the navigation of the app
+        lines += [f'<img src="{root}{icon}" alt="">' for icon in (check.EDITION_ICONS[0], *check.EDITION_ICONS)]
         lines.append('<h2 id="get">Get it</h2>')
     if page in MAIL_PAGES:
         lines.append('<a href="mailto:someone@example.com">Mail</a>')
