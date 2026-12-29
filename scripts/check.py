@@ -6,7 +6,7 @@ site navigation as the other pages of their language (and the app pages the same
 navigation), carry the AI translation note when translated, have no broken internal links (also
 in subfolders, with their #anchors, and none through a redirect), and no placeholder or
 unrendered Liquid is left. The top page links to every app with its icon, which is the
-launcher's icon (exported by scripts/app_icon.py). The top page and the app's page show the app's
+launcher's icon (exported by scripts/app_icon.py), and the app's page the icons of its editions. The top page and the app's page show the app's
 screenshots (taken by scripts/screenshots.py) in the page's language, with an alt text in that
 language, their real size, and light files. Also checks the redirects from the old URLs
 (the pages that moved under apps/, and the old English /en/), the language picker script
@@ -61,8 +61,11 @@ UPDATES = "apps/indigo-launcher/updates.json"
 SAFETY = "apps/indigo-launcher/safety.html"
 # Where the launcher opens the page to get the new APK: an id in the page of every language
 GET_PAGE, GET_ID = "apps/indigo-launcher/index.html", "get"
-# The icon of each app on the top page, and the launcher's icon it is exported from
+# The icon of each app on the top page
 APP_ICONS = {"indigo-launcher": "assets/apps/indigo-launcher.svg"}
+# The icons of the launcher's editions (free, Pro and APK), in the order of the table of the app's page
+EDITION_ICONS = ["assets/apps/indigo-launcher.svg", "assets/apps/indigo-launcher-pro.svg", "assets/apps/indigo-launcher-apk.svg"]
+EDITIONS_PAGE = "apps/indigo-launcher/index.html"
 # The screenshots of each page, in order: assets/screenshots/<app>/<lang>/<name>.webp
 SCREENSHOTS = {
     "index.html": ["home", "widgets", "theme"],
@@ -314,11 +317,9 @@ def check_sources() -> list[str]:
 
 
 def check_app_icons(root: Path = launcher.ROOT) -> list[str]:
-    """Each app's icon on the site is the launcher's icon, exported by scripts/app_icon.py."""
-    problems = []
-    for app, icon in APP_ICONS.items():
-        if not (ROOT / icon).is_file():
-            problems.append(f"missing icon of {app}: {icon} (export it with scripts/app_icon.py)")
+    """The icons of the launcher's editions on the site are the launcher's, exported by scripts/app_icon.py."""
+    problems = [f"missing icon: {icon} (export it with scripts/app_icon.py)"
+                for icon in EDITION_ICONS if not (ROOT / icon).is_file()]
     if not launcher.resources(root):
         return problems  # the launcher is not checked out next to the site; nothing to compare
     script = ROOT / "scripts" / "app_icon.py"
@@ -329,10 +330,10 @@ def check_app_icons(root: Path = launcher.ROOT) -> list[str]:
     spec.loader.exec_module(app_icon)
     if missing := app_icon.missing(root):
         return problems + [f"the launcher's icon layer {layer} was not found in {root}" for layer in missing]
-    icon = ROOT / APP_ICONS["indigo-launcher"]
-    if icon.is_file() and icon.read_text(encoding="utf-8") != app_icon.export(root):
-        problems.append(f"{APP_ICONS['indigo-launcher']} differs from the launcher's icon; "
-                        "export it again with scripts/app_icon.py")
+    for icon in EDITION_ICONS:
+        path = ROOT / icon
+        if path.is_file() and path.read_text(encoding="utf-8") != app_icon.export(icon, root):
+            problems.append(f"{icon} differs from the launcher's icon; export it again with scripts/app_icon.py")
     return problems
 
 
@@ -569,6 +570,13 @@ def check_page(name: str, path: Path, folder: str, page: str, lang: str) -> tupl
                 problems.append(f"{name}: the top page should link to apps/{app_name}/")
             if (SITE / icon).resolve() not in images:
                 problems.append(f"{name}: the top page should show the icon of {app_name} ({icon})")
+
+    if page == EDITIONS_PAGE:
+        editions = [(SITE / icon).resolve() for icon in EDITION_ICONS]
+        # The free edition's icon is also in the navigation of the app
+        shown = [image for image in (target(path, src) for src in parser.images) if image in editions]
+        if shown[-len(editions):] != editions:
+            problems.append(f"{name}: the page should show the icons of the editions, in order")
 
     if lang == ORIGINAL:
         if parser.notes:

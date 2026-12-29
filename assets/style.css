@@ -85,6 +85,7 @@ main h3 { margin-top: 28px; font-size: 1.1rem; }
 table { border-collapse: collapse; width: 100%; min-width: 560px; }
 th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
 thead th { background: var(--panel); }
+img.edition { display: block; margin-bottom: 6px; }
 
 .note {
   background: var(--panel);
