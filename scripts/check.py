@@ -573,9 +573,9 @@ def check_page(name: str, path: Path, folder: str, page: str, lang: str) -> tupl
 
     if page == EDITIONS_PAGE:
         editions = [(SITE / icon).resolve() for icon in EDITION_ICONS]
-        # The free edition's icon is also in the navigation of the app
         shown = [image for image in (target(path, src) for src in parser.images) if image in editions]
-        if shown[-len(editions):] != editions:
+        # The free edition's icon is also in the navigation of the app
+        if shown != [editions[0], *editions]:
             problems.append(f"{name}: the page should show the icons of the editions, in order")
 
     if lang == ORIGINAL:
