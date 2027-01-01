@@ -16,7 +16,7 @@ Indigo Box のウェブサイト。会社のトップページと、アプリご
 | `apps/indigo-launcher/privacy.html` | プライバシー ポリシー |
 | `apps/indigo-launcher/feedback.html` | フィードバックの送り方 (アプリの設定の「フィードバックを送る」と、連絡先のメールアドレス) |
 | `international/<言語>/` | 上の 8 ページの翻訳 (同じパス)。`en` (英語)・`zh-cn` (中国語 簡体字)・`ko` (韓国語)・`es` (スペイン語)・`pt` (ポルトガル語)・`hi` (ヒンディー語)。日本語が原文で、ほかは AI による翻訳 |
-| `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
+| `assets/apps/` | 各アプリのアイコン。`indigo-launcher.svg` (無料版)・`indigo-launcher-pro.svg` (Pro 版)・`indigo-launcher-apk.svg` (APK 版) はランチャーのアイコンを `scripts/app_icon.py` で書き出したもの (手で直さない) |
 | `assets/screenshots/<アプリ>/<言語>/` | アプリのスクリーンショット (WebP)。`scripts/screenshots.py` で全言語を撮る (下の「スクリーンショットの撮り方」) |
 | `_config.yml` | Jekyll の設定。公開する URL・連絡先のメールアドレス (`site.contact_email`)・フォルダごとの言語 (`defaults`)・古い URL の転送 (`jekyll-redirect-from`)・サイト名 (`Indigo Box`)・出力から外すファイル |
 | `_layouts/default.html` | すべてのページの `<head>` (title・description・CSS・全言語の hreflang と x-default)・ヘッダー (Indigo Box とサイトのナビ)・アプリのページのアプリのナビ・翻訳の注記・フッター |
@@ -71,7 +71,7 @@ GitHub Pages ではサーバーで `Accept-Language` を見られないので、
 
 ## アイコンの書き出し
 
-ランチャーのアイコン (隣の `flexible-launcher` のどれかのモジュールの `src/main/res/drawable/ic_launcher_background.xml`・`ic_launcher_foreground.xml`) を変えたら、`python3 scripts/app_icon.py` で `assets/apps/indigo-launcher.svg` を書き出し直す。`scripts/check.py` はランチャーのアイコンと違うと失敗する。
+ランチャーのアイコン (隣の `flexible-launcher` のどれかのモジュールの `res/drawable/` にある `ic_launcher_*.xml`。無料版は `src/main`、Pro 版は `src/store`、APK 版は `src/sideload`) を変えたら、`python3 scripts/app_icon.py` で `assets/apps/` の 3 つを書き出し直す。3 つは製品ページの版の比較表に並べる。`scripts/check.py` はランチャーのアイコンと違うと失敗する。
 
 ## スクリーンショットの撮り方
 

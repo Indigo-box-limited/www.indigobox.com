@@ -1,0 +1,6 @@
+{%- comment %}
+The icon of an edition of the launcher, above its name in the table of the editions.
+name: the file in assets/apps/ (exported by scripts/app_icon.py)
+{% endcomment -%}
+{%- include paths.html -%}
+<img class="edition" src="{{ root }}assets/apps/{{ include.name }}.svg" alt="" width="48" height="48">

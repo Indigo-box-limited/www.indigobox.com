@@ -74,9 +74,10 @@ class AppIconsTest(unittest.TestCase):
     def setUp(self):
         self.fake = FakeLauncher(self)
         site = FakeLauncher(self).root  # an empty folder
-        self.icon = site / check.APP_ICONS["indigo-launcher"]
-        self.icon.parent.mkdir(parents=True)
-        self.icon.write_text("old", encoding="utf-8")
+        self.icons = [site / icon for icon in check.EDITION_ICONS]
+        self.icons[0].parent.mkdir(parents=True)
+        for icon in self.icons:
+            icon.write_text("old", encoding="utf-8")
         (site / "scripts").mkdir()
         (site / "scripts" / "app_icon.py").write_bytes(Path(app_icon.__file__).read_bytes())
         self.enterContext(mock.patch.object(check, "ROOT", site))
@@ -87,16 +88,22 @@ class AppIconsTest(unittest.TestCase):
     def test_nothing_to_compare_without_the_launcher(self):
         self.assertEqual([], self.check())
 
-    def test_the_icon_of_any_module_is_compared(self):
-        self.fake.layer("app", LAYERS[0])
-        self.fake.layer("core", LAYERS[1])
-        self.assertEqual(1, len(self.check()))
-        self.assertIn("differs from the launcher's icon", self.check()[0])
-        self.icon.write_text(app_icon.export(self.fake.root), encoding="utf-8")
+    def test_the_icon_of_every_edition_is_compared(self):
+        self.fake.editions()
+        for path, icon in zip(self.icons, check.EDITION_ICONS):
+            found = self.check()
+            self.assertIn(f"{icon} differs from the launcher's icon", found[0])
+            path.write_text(app_icon.export(icon, self.fake.root), encoding="utf-8")
+            self.assertEqual(len(found) - 1, len(self.check()))
         self.assertEqual([], self.check())
 
+    def test_a_missing_icon_is_a_problem(self):
+        self.icons[2].unlink()
+        self.assertEqual([f"missing icon: {check.EDITION_ICONS[2]} (export it with scripts/app_icon.py)"], self.check())
+
     def test_a_missing_layer_is_a_problem(self):
-        self.fake.layer("core", LAYERS[0])
+        self.fake.editions()
+        (self.fake.root / "core/src/main/res/drawable" / f"{LAYERS[1]}.xml").unlink()
         found = self.check()
         self.assertEqual(1, len(found))
         self.assertIn(LAYERS[1], found[0])

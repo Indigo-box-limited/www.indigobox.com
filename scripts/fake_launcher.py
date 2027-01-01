@@ -18,7 +18,24 @@ class FakeLauncher(FakeFolder):
         items = "".join(f'<string name="{name}">{text}</string>' for name, text in words.items())
         return self.write(module, f"res/{values}/strings.xml", f"<resources>{items}</resources>")
 
-    def layer(self, module: str, name: str, color: str = "#123456") -> Path:
-        return self.write(module, f"res/drawable/{name}.xml",
-                          '<vector xmlns:android="http://schemas.android.com/apk/res/android">'
-                          f'<path android:fillColor="{color}" android:pathData="M0,0"/></vector>')
+    def layer(self, module: str, name: str, color: str = "#123456", source_set: str = "main") -> Path:
+        return self.file(f"{module}/src/{source_set}/res/drawable/{name}.xml",
+                         '<vector xmlns:android="http://schemas.android.com/apk/res/android">'
+                         f'<path android:fillColor="{color}" android:pathData="M0,0"/></vector>')
+
+    def layer_list(self, module: str, name: str, source_set: str, *names: str) -> Path:
+        """A drawable that draws other drawables over each other."""
+        items = "".join(f'<item android:drawable="@drawable/{other}"/>' for other in names)
+        return self.file(f"{module}/src/{source_set}/res/drawable/{name}.xml",
+                         f'<layer-list xmlns:android="http://schemas.android.com/apk/res/android">{items}</layer-list>')
+
+    def editions(self) -> None:
+        """The layers of the icons of the free, Pro and APK editions, each in its own color."""
+        self.layer("core", LAYERS[0], "#111111")
+        self.layer("core", LAYERS[1], "#222222")
+        self.layer("core", "ic_launcher_pro_background", "#333333", "store")
+        self.layer("core", "ic_launcher_pro_mark", "#444444", "store")
+        self.layer_list("core", "ic_launcher_pro_foreground", "store", LAYERS[1], "ic_launcher_pro_mark")
+        self.layer("core", LAYERS[0], "#555555", "sideload")
+        self.layer("core", "ic_launcher_sideload_mark", "#666666", "sideload")
+        self.layer_list("core", "ic_launcher_foreground_sideload", "sideload", LAYERS[1], "ic_launcher_sideload_mark")
