@@ -12,6 +12,7 @@ import check
 from fake_folder import FakeFolder
 from fake_launcher import SAFETY as LAUNCHER_SAFETY
 from fake_site import APP, EN, LANGS, REDIRECTS, UPDATES, URL, FakeSite
+from test_alerts import ALERT
 
 MAIN = '<main id="main">'
 
@@ -293,6 +294,15 @@ class UpdatesTest(CheckTest):
         with mock.patch.object(check.alerts, "check_alerts", return_value=["wrong"]) as check_alerts:
             self.assertEqual([f"{APP}updates.json: wrong"], self.check())
         check_alerts.assert_called_once_with(UPDATES, ["ja", "en"], {"ja": {"a": False}})
+
+    def test_wrong_types_do_not_hide_the_other_problems(self):
+        file = UPDATES | {"apk": UPDATES["apk"] | {"versionCode": "3"}, "alerts": [ALERT | {"links": ["x"]}]}
+        self.assert_problems([
+            "versionCode should be a positive integer, was '3'",
+            "alerts[0] links[0] should be an object",
+            "alerts[0] the ja safety.html has no <section",
+            "alerts[0] the en safety.html has no <section",
+        ], check.check_updates(json.dumps(file)))
 
     def test_the_warnings_link_to_the_pages_the_launcher_opens(self):
         def launcher(destinations):

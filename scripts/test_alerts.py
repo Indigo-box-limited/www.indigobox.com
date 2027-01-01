@@ -105,6 +105,32 @@ class AlertsTest(unittest.TestCase):
         self.assertEqual([], self.changed(["links"], ALERT["links"] * 3))
         self.assertTrue(self.changed(["links"], ALERT["links"] * 4))
 
+    def test_wrong_types_are_problems(self):
+        for links in ("x", "", {}, {"a": 1}, 5, True, False, None):
+            with self.subTest(links=links):
+                self.assertEqual(["alerts[0] links should be a list"], self.check(ALERT | {"links": links}))
+        for link in ("x", None, []):
+            with self.subTest(link=link):
+                self.assertEqual(["alerts[0] links[0] should be an object"], self.check(ALERT | {"links": [link]}))
+
+    def test_the_links_after_a_wrong_one_are_checked(self):
+        found = self.check(ALERT | {"links": [None, ALERT["links"][0] | {"url": "https://evil.example/"}]})
+        self.assertEqual(2, len(found), found)
+        self.assertIn("links[0] should be an object", found[0])
+        self.assertIn("links[1]: the launcher does not link to", found[1])
+
+    def test_a_wrong_version_code_does_not_crash(self):
+        """check.py reports the versionCode itself."""
+        for code in ("4", None, [], 1.5, True):
+            with self.subTest(code=code):
+                file = {"format": 1, "apk": {"versionCode": code}, "alerts": [ALERT]}
+                self.assertEqual([], alerts.check_alerts(file, LANGS, PAGES, TODAY))
+
+    def test_an_apk_without_a_version_code_offers_nothing_newer(self):
+        found = alerts.check_alerts({"format": 1, "apk": {}, "alerts": [ALERT]}, LANGS, PAGES, TODAY)
+        self.assertEqual(1, len(found), found)
+        self.assertIn("offers no newer one yet", found[0])
+
     def test_reported_harm_needs_related_information(self):
         """In the dialog, or on the page with the details."""
         for links, on_page, good in ((True, False, True), (False, True, True), (False, False, False)):
