@@ -52,9 +52,10 @@ def check_range(key: str, value, apk) -> list[str]:
         return [f"{key} should be an object"]
     problems = []
     first, last, name = value.get("from"), value.get("to"), value.get("fixedName")
+    offered = apk.get("versionCode", 0)
     if type(first) is not int or type(last) is not int or not 1 <= first <= last:
         problems.append(f"{key}: from and to should be versionCodes, was {first!r}..{last!r}")
-    elif key == "apk" and last >= apk.get("versionCode", 0):
+    elif key == "apk" and type(offered) is int and last >= offered:  # check.py reports a wrong type
         problems.append(f"apk: version {last} is affected, but apk.versionCode offers no newer one yet")
     if not isinstance(name, str) or not re.fullmatch(r"[0-9A-Za-z.+-]{1,30}", name):
         problems.append(f"{key}: bad fixedName {name!r}")
@@ -108,9 +109,15 @@ def check_alert(alert: dict, langs: list[str], pages: dict[str, dict[str, bool]]
     problems += check_harm(alert.get("harm"), today)
     problems += check_texts("texts", alert.get("texts"), {"risk": MAX_TEXT, "cause": MAX_TEXT}, langs)
     links = alert.get("links", [])
+    if not isinstance(links, list):
+        problems.append("links should be a list")
+        links = []
     if len(links) > MAX_LINKS:
         problems.append(f"has {len(links)} links (up to {MAX_LINKS}; put the others on the page)")
     for index, link in enumerate(links):
+        if not isinstance(link, dict):
+            problems.append(f"links[{index}] should be an object")
+            continue
         if not allowed(link.get("url")):
             problems.append(f"links[{index}]: the launcher does not link to {link.get('url')!r} (put it on the page)")
         problems += check_texts(f"links[{index}].name", link.get("name"), {"": MAX_NAME}, langs)
