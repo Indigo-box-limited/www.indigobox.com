@@ -69,6 +69,8 @@ def page_html(folder: str, lang: str, page: str) -> str:
     if page == "index.html":
         lines.append(f'<img src="{root}assets/apps/indigo-launcher.svg" alt="">')
     if page == APP + "index.html":
+        # The first one is in the navigation of the app
+        lines += [f'<img src="{root}{icon}" alt="">' for icon in (check.EDITION_ICONS[0], *check.EDITION_ICONS)]
         lines.append('<h2 id="get">Get it</h2>')
     if page in MAIL_PAGES:
         lines.append('<a href="mailto:someone@example.com">Mail</a>')
@@ -86,7 +88,7 @@ class FakeSite(FakeFolder):
                 self.file(folder + page, page_html(folder, lang, page))
         for old, new in REDIRECTS.items():
             self.file(old, f'<meta http-equiv="refresh" content="0; url={new}">')
-        for name in ("CNAME", "assets/lang.js", "assets/apps/indigo-launcher.svg"):
+        for name in ("CNAME", "assets/lang.js", *check.EDITION_ICONS):
             self.file(name)
         self.file(APP + "updates.json", json.dumps(UPDATES))
         main_file = check.launcher.main_file

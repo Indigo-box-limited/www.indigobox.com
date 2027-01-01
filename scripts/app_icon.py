@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Export the launcher's icon (its adaptive icon: the vector drawables ic_launcher_background and
-ic_launcher_foreground of the launcher, see scripts/launcher.py) to assets/apps/indigo-launcher.svg, the
-icon on the top page. scripts/check.py checks that the file is the same as a fresh export.
+"""Export the launcher's icons (the adaptive icon of each edition: the drawables of its background and
+foreground, see scripts/launcher.py) to assets/apps/: indigo-launcher.svg, the free edition's, is also the
+icon on the top page. scripts/check.py checks that the files are the same as a fresh export.
 
-Run after the launcher's icon changes:
+Run after the launcher's icons change:
   python3 scripts/app_icon.py
 """
 import sys
@@ -13,9 +13,14 @@ from pathlib import Path
 import launcher
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "apps" / "indigo-launcher.svg"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
-LAYERS = ("ic_launcher_background", "ic_launcher_foreground")
+# The icon of each edition (free, Pro and APK): the source set of the launcher that has its own drawables,
+# and its background and foreground
+EDITIONS = {
+    "assets/apps/indigo-launcher.svg": ("main", ("ic_launcher_background", "ic_launcher_foreground")),
+    "assets/apps/indigo-launcher-pro.svg": ("store", ("ic_launcher_pro_background", "ic_launcher_pro_foreground")),
+    "assets/apps/indigo-launcher-apk.svg": ("sideload", ("ic_launcher_background", "ic_launcher_foreground_sideload")),
+}
 # An adaptive icon is 108dp; launchers show the middle 72dp, cut to their own shape
 SIZE = 108
 SHOWN = 72
@@ -43,17 +48,32 @@ def paths(vector: Path) -> list[str]:
     return out
 
 
-def drawable(layer: str, root: Path) -> Path:
-    return launcher.main_file(f"res/drawable/{layer}.xml", root)
+def drawable(layer: str, source_set: str, root: Path) -> Path:
+    """The file of a layer: the source set's own, or else the one all the editions share."""
+    relative = f"res/drawable/{layer}.xml"
+    return next(root.glob(f"*/src/{source_set}/{relative}"), launcher.main_file(relative, root))
+
+
+def vectors(layer: str, source_set: str, root: Path) -> dict[str, Path]:
+    """The vector drawables that a layer draws, in order: itself, or the items of a layer-list."""
+    path = drawable(layer, source_set, root)
+    tree = ET.parse(path).getroot() if path.is_file() else None
+    if tree is None or tree.tag != "layer-list":
+        return {layer: path}
+    names = [item.get(ANDROID + "drawable").removeprefix("@drawable/") for item in tree.iter("item")]
+    return {name: drawable(name, source_set, root) for name in names}
 
 
 def missing(root: Path = launcher.ROOT) -> list[str]:
-    """The layers of the icon that no module of the launcher has."""
-    return [layer for layer in LAYERS if not drawable(layer, root).is_file()]
+    """The layers of the icons that no module of the launcher has."""
+    found = [name for source_set, layers in EDITIONS.values() for layer in layers
+             for name, path in vectors(layer, source_set, root).items() if not path.is_file()]
+    return list(dict.fromkeys(found))
 
 
-def export(root: Path = launcher.ROOT) -> str:
-    """The launcher's icon as SVG: the layers in order, the middle 72dp with rounded corners."""
+def export(icon: str, root: Path = launcher.ROOT) -> str:
+    """The icon of an edition as SVG: the layers in order, the middle 72dp with rounded corners."""
+    source_set, layers = EDITIONS[icon]
     margin = (SIZE - SHOWN) // 2
     lines = [
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{margin} {margin} {SHOWN} {SHOWN}" '
@@ -62,8 +82,9 @@ def export(root: Path = launcher.ROOT) -> str:
         f'  <clipPath id="shape"><rect x="{margin}" y="{margin}" width="{SHOWN}" height="{SHOWN}" rx="{CORNER}"/></clipPath>',
         '  <g clip-path="url(#shape)">',
     ]
-    for layer in LAYERS:
-        lines += paths(drawable(layer, root))
+    for layer in layers:
+        for path in vectors(layer, source_set, root).values():
+            lines += paths(path)
     lines += ["  </g>", "</svg>", ""]
     return "\n".join(lines)
 
@@ -71,5 +92,6 @@ def export(root: Path = launcher.ROOT) -> str:
 if __name__ == "__main__":
     if missing():
         sys.exit(f"no {', '.join(missing())} in the launcher at {launcher.ROOT}")
-    OUT.write_text(export(), encoding="utf-8")
-    print(f"wrote {OUT.relative_to(ROOT)}")
+    for name in EDITIONS:
+        (ROOT / name).write_text(export(name), encoding="utf-8")
+        print(f"wrote {name}")

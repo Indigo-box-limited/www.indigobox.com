@@ -94,6 +94,10 @@ class PageCheckTest(CheckTest):
          ["<nav class=site-nav> should link to", "the top page should link to apps/indigo-launcher/"]),
         (EN + "index.html", '<img src="../../assets/apps/indigo-launcher.svg" alt="">', "",
          ["the top page should show the icon of indigo-launcher"]),
+        (EN + APP + "index.html", '<img src="../../../../assets/apps/indigo-launcher-apk.svg" alt="">', "",
+         ["the page should show the icons of the editions, in order"]),
+        (EN + APP + "index.html", '<img src="../../../../assets/apps/indigo-launcher.svg" alt="">\n' * 2,
+         '<img src="../../../../assets/apps/indigo-launcher.svg" alt="">\n', ["the page should show the icons of the editions, in order"]),
         # The translation note
         ("contact.html", MAIN, f'<p class="translation-note">a</p>{MAIN}', ["the original has a translation note"]),
         (EN + "contact.html", '<p class="translation-note">AI translation</p>', "", ["should have one translation note (AI translation), had 0"]),
